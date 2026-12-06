@@ -1,4 +1,7 @@
-package com.sabrina.habittrackerproduction
+package com.sabrina.habittrackerproduction.data
+
+import com.sabrina.habittrackerproduction.model.Habit
+import com.sabrina.habittrackerproduction.model.starterHabits
 
 import android.content.Context
 import org.json.JSONArray

@@ -1,4 +1,9 @@
-package com.sabrina.habittrackerproduction
+package com.sabrina.habittrackerproduction.ui.screens
+
+import com.sabrina.habittrackerproduction.model.Habit
+import com.sabrina.habittrackerproduction.ui.HabitColors
+import com.sabrina.habittrackerproduction.ui.components.HabitCard
+import com.sabrina.habittrackerproduction.ui.components.WeeklyInsight
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -73,7 +78,7 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
             }
         }
         item { Text("Your strongest habit", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink) }
-        if (best != null) item { HabitCard(best, false) {} }
+        if (best != null) item { HabitCard(habit = best, checked = false, onToggle = {}) }
         item { WeeklyInsight(habits) }
     }
 }

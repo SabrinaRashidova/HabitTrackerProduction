@@ -1,6 +1,5 @@
-package com.sabrina.habittrackerproduction
+package com.sabrina.habittrackerproduction.model
 
-import androidx.compose.ui.graphics.Color
 
 data class Habit(
     val id: String,
@@ -11,9 +10,7 @@ data class Habit(
     val reminder: String,
     val days: Set<Int>,
     val completions: Set<String> = emptySet()
-) {
-    val accent: Color get() = Color(color)
-}
+)
 
 val starterHabits = listOf(
     Habit("water", "Drink water", "WELLNESS", "💧", 0xFF6487F5, "8 glasses", setOf(1, 2, 3, 4, 5, 6, 7)),

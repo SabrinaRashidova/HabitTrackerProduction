@@ -1,6 +1,12 @@
-package com.sabrina.habittrackerproduction
+package com.sabrina.habittrackerproduction.ui.components
+
+import android.os.Build
+import androidx.annotation.RequiresApi
+import com.sabrina.habittrackerproduction.model.Habit
+import com.sabrina.habittrackerproduction.ui.HabitColors
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,6 +24,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
@@ -38,6 +45,7 @@ internal fun TopBar(onProfile: () -> Unit) {
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 internal fun GreetingBlock(date: LocalDate, progress: Float, completed: Int, total: Int) {
     val animated by animateFloatAsState(progress, label = "daily-progress")
@@ -53,6 +61,7 @@ internal fun GreetingBlock(date: LocalDate, progress: Float, completed: Int, tot
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 internal fun WeekPicker(start: LocalDate, selected: LocalDate, onSelect: (LocalDate) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -81,20 +90,51 @@ internal fun FocusCard() {
 }
 
 @Composable
-internal fun HabitCard(habit: Habit, checked: Boolean, onToggle: () -> Unit) {
+internal fun HabitCard(
+    habit: Habit,
+    checked: Boolean,
+    onToggle: () -> Unit,
+    onDelete: (() -> Unit)? = null
+) {
     val scale by animateFloatAsState(if (checked) 1.015f else 1f, label = "habit-check")
-    Row(Modifier.fillMaxWidth().scale(scale).animateContentSize().clip(RoundedCornerShape(22.dp)).background(Color.White).clickable(onClick = onToggle).padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(habit.accent.copy(alpha = .14f)), contentAlignment = Alignment.Center) { Text(habit.emoji, fontSize = 23.sp) }
+    val cardColor by animateColorAsState(if (checked) Color(0xFFEAF2E8) else Color.White, label = "habit-card-color")
+    var menuExpanded by remember(habit.id) { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().scale(scale).animateContentSize().clip(RoundedCornerShape(22.dp)).background(cardColor).clickable(onClick = onToggle).padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(Color(habit.color).copy(alpha = .14f)), contentAlignment = Alignment.Center) { Text(habit.emoji, fontSize = 23.sp) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(habit.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (checked) HabitColors.muted else HabitColors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                habit.name,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (checked) HabitColors.muted else HabitColors.ink,
+                textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(habit.category, fontSize = 9.sp, letterSpacing = .8.sp, fontWeight = FontWeight.Bold, color = habit.accent)
+                Text(habit.category, fontSize = 9.sp, letterSpacing = .8.sp, fontWeight = FontWeight.Bold, color = Color(habit.color))
                 Text("·", fontSize = 12.sp, color = HabitColors.muted)
                 Text(habit.reminder, fontSize = 11.sp, color = HabitColors.muted)
             }
         }
         Box(Modifier.size(29.dp).clip(CircleShape).background(if (checked) HabitColors.green else Color.White).then(if (!checked) Modifier.background(Color.Transparent) else Modifier), contentAlignment = Alignment.Center) {
             Checkbox(checked = checked, onCheckedChange = { onToggle() }, modifier = Modifier.size(29.dp), colors = CheckboxDefaults.colors(checkedColor = HabitColors.green, uncheckedColor = Color(0xFFD9DDD5), checkmarkColor = Color.White))
+        }
+        if (onDelete != null) {
+            Box {
+                TextButton(onClick = { menuExpanded = true }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(30.dp)) {
+                    Text("⋮", fontSize = 20.sp, color = HabitColors.muted)
+                }
+                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Delete habit", color = MaterialTheme.colorScheme.error) },
+                        onClick = {
+                            menuExpanded = false
+                            onDelete()
+                        }
+                    )
+                }
+            }
         }
     }
 }

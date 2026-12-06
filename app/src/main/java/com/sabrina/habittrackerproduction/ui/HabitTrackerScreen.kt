@@ -1,12 +1,26 @@
-package com.sabrina.habittrackerproduction
+package com.sabrina.habittrackerproduction.ui
+
+import com.sabrina.habittrackerproduction.model.Habit
+import com.sabrina.habittrackerproduction.ui.components.AddHabitDialog
+import com.sabrina.habittrackerproduction.ui.components.EmptyState
+import com.sabrina.habittrackerproduction.ui.components.FocusCard
+import com.sabrina.habittrackerproduction.ui.components.GreetingBlock
+import com.sabrina.habittrackerproduction.ui.components.HabitCard
+import com.sabrina.habittrackerproduction.ui.components.TopBar
+import com.sabrina.habittrackerproduction.ui.components.WeekPicker
+import com.sabrina.habittrackerproduction.ui.components.WeeklyInsight
+import com.sabrina.habittrackerproduction.ui.screens.InsightsScreen
+import com.sabrina.habittrackerproduction.ui.screens.ProfileScreen
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -26,14 +40,23 @@ internal object HabitColors {
 @Composable
 internal fun HabitTrackerScreen(viewModel: HabitTrackerViewModel) {
     val state by viewModel.uiState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
     val habits = state.habits
     val selectedDate = state.selectedDate
     val completed = habits.count { selectedDate.toString() in it.completions }
     val progress = if (habits.isEmpty()) 0f else completed.toFloat() / habits.size
 
+    LaunchedEffect(state.snackbarMessage) {
+        state.snackbarMessage?.let { message ->
+            viewModel.clearSnackbarMessage()
+            snackbarHostState.showSnackbar(message)
+        }
+    }
+
     Scaffold(
         containerColor = HabitColors.canvas,
-        bottomBar = { HabitNavigationBar(state.selectedTab, viewModel::selectTab) }
+        bottomBar = { HabitNavigationBar(state.selectedTab, viewModel::selectTab) },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         when (state.selectedTab) {
             0 -> TodayScreen(
@@ -44,6 +67,7 @@ internal fun HabitTrackerScreen(viewModel: HabitTrackerViewModel) {
                 modifier = Modifier.fillMaxSize().padding(padding),
                 onDateSelected = viewModel::selectDate,
                 onHabitToggle = viewModel::toggleCompletion,
+                onHabitDelete = viewModel::deleteHabit,
                 onAddHabit = viewModel::showAddHabitDialog,
                 onProfile = { viewModel.selectTab(2) }
             )
@@ -90,6 +114,7 @@ private fun TodayScreen(
     modifier: Modifier,
     onDateSelected: (LocalDate) -> Unit,
     onHabitToggle: (String) -> Unit,
+    onHabitDelete: (String) -> Unit,
     onAddHabit: () -> Unit,
     onProfile: () -> Unit
 ) {
@@ -106,7 +131,12 @@ private fun TodayScreen(
         item { HabitListHeader(selectedDate, onAddHabit) }
         if (habits.isEmpty()) item { EmptyState(onAddHabit) }
         items(habits, key = Habit::id) { habit ->
-            HabitCard(habit, selectedDate.toString() in habit.completions) { onHabitToggle(habit.id) }
+            HabitCard(
+                habit = habit,
+                checked = selectedDate.toString() in habit.completions,
+                onToggle = { onHabitToggle(habit.id) },
+                onDelete = { onHabitDelete(habit.id) }
+            )
         }
         item { WeeklyInsight(habits) }
     }
