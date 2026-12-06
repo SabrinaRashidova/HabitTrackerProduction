@@ -1,4 +1,4 @@
-package com.sabrina.habittrackerproduction.model
+package com.sabrina.habittrackerproduction.domain.model
 
 
 data class Habit(

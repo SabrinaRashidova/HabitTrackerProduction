@@ -1,17 +1,18 @@
 package com.sabrina.habittrackerproduction.data
 
-import com.sabrina.habittrackerproduction.model.Habit
-import com.sabrina.habittrackerproduction.model.starterHabits
+import com.sabrina.habittrackerproduction.domain.model.Habit
+import com.sabrina.habittrackerproduction.domain.model.starterHabits
+import com.sabrina.habittrackerproduction.domain.repository.HabitRepository
 
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
 /** Small local-first store. A replaceable boundary for Room/DataStore when sync or richer queries arrive. */
-class HabitRepository(context: Context) {
+class SharedPreferencesHabitRepository(context: Context) : HabitRepository {
     private val preferences = context.getSharedPreferences("habit_tracker", Context.MODE_PRIVATE)
 
-    fun load(): List<Habit> {
+    override fun load(): List<Habit> {
         val saved = preferences.getString("habits", null) ?: return starterHabits
         return runCatching {
             val array = JSONArray(saved)
@@ -29,7 +30,7 @@ class HabitRepository(context: Context) {
         }.getOrDefault(starterHabits)
     }
 
-    fun save(habits: List<Habit>) {
+    override fun save(habits: List<Habit>) {
         val array = JSONArray()
         habits.forEach { habit ->
             array.put(JSONObject().apply {

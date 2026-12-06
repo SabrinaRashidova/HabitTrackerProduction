@@ -1,6 +1,6 @@
 package com.sabrina.habittrackerproduction.ui
 
-import com.sabrina.habittrackerproduction.model.Habit
+import com.sabrina.habittrackerproduction.domain.model.Habit
 import com.sabrina.habittrackerproduction.ui.components.AddHabitDialog
 import com.sabrina.habittrackerproduction.ui.components.EmptyState
 import com.sabrina.habittrackerproduction.ui.components.FocusCard
@@ -11,13 +11,15 @@ import com.sabrina.habittrackerproduction.ui.components.WeekPicker
 import com.sabrina.habittrackerproduction.ui.components.WeeklyInsight
 import com.sabrina.habittrackerproduction.ui.screens.InsightsScreen
 import com.sabrina.habittrackerproduction.ui.screens.ProfileScreen
+import com.sabrina.habittrackerproduction.ui.theme.HabitColors
+import com.sabrina.habittrackerproduction.ui.viewmodel.HabitTrackerEvent
+import com.sabrina.habittrackerproduction.ui.viewmodel.HabitTrackerViewModel
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -28,15 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 
-internal object HabitColors {
-    val ink = Color(0xFF20231F)
-    val muted = Color(0xFF888D84)
-    val canvas = Color(0xFFF6F7F2)
-    val green = Color(0xFF557A56)
-    val paleGreen = Color(0xFFE8EFE3)
-    val scheme = lightColorScheme(primary = green, onPrimary = Color.White, background = canvas, surface = Color.White, onSurface = ink)
-}
-
 @Composable
 internal fun HabitTrackerScreen(viewModel: HabitTrackerViewModel) {
     val state by viewModel.uiState.collectAsState()
@@ -46,10 +39,11 @@ internal fun HabitTrackerScreen(viewModel: HabitTrackerViewModel) {
     val completed = habits.count { selectedDate.toString() in it.completions }
     val progress = if (habits.isEmpty()) 0f else completed.toFloat() / habits.size
 
-    LaunchedEffect(state.snackbarMessage) {
-        state.snackbarMessage?.let { message ->
-            viewModel.clearSnackbarMessage()
-            snackbarHostState.showSnackbar(message)
+    androidx.compose.runtime.LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is HabitTrackerEvent.ShowMessage -> snackbarHostState.showSnackbar(event.message)
+            }
         }
     }
 

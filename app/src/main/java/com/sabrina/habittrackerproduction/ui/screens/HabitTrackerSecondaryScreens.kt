@@ -1,7 +1,7 @@
 package com.sabrina.habittrackerproduction.ui.screens
 
-import com.sabrina.habittrackerproduction.model.Habit
-import com.sabrina.habittrackerproduction.ui.HabitColors
+import com.sabrina.habittrackerproduction.domain.model.Habit
+import com.sabrina.habittrackerproduction.ui.theme.HabitColors
 import com.sabrina.habittrackerproduction.ui.components.HabitCard
 import com.sabrina.habittrackerproduction.ui.components.WeeklyInsight
 

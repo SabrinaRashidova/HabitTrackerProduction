@@ -2,8 +2,8 @@ package com.sabrina.habittrackerproduction.ui.components
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import com.sabrina.habittrackerproduction.model.Habit
-import com.sabrina.habittrackerproduction.ui.HabitColors
+import com.sabrina.habittrackerproduction.domain.model.Habit
+import com.sabrina.habittrackerproduction.ui.theme.HabitColors
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState

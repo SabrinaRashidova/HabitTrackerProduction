@@ -1,10 +1,13 @@
-package com.sabrina.habittrackerproduction.ui
+package com.sabrina.habittrackerproduction.ui.viewmodel
 
-import com.sabrina.habittrackerproduction.data.HabitRepository
-import com.sabrina.habittrackerproduction.model.Habit
+import com.sabrina.habittrackerproduction.domain.model.Habit
+import com.sabrina.habittrackerproduction.domain.repository.HabitRepository
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,22 +18,20 @@ data class HabitTrackerUiState(
     val habits: List<Habit>,
     val selectedDate: LocalDate = LocalDate.now(),
     val selectedTab: Int = 0,
-    val isAddHabitDialogVisible: Boolean = false,
-    val snackbarMessage: String? = null
+    val isAddHabitDialogVisible: Boolean = false
 )
 
 /** Owns screen state and user actions; survives Activity recreation. */
-class HabitTrackerViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = HabitRepository(application)
+class HabitTrackerViewModel(private val repository: HabitRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(HabitTrackerUiState(habits = repository.load()))
     val uiState: StateFlow<HabitTrackerUiState> = _uiState.asStateFlow()
+    private val eventsChannel = Channel<HabitTrackerEvent>(capacity = Channel.BUFFERED)
+    val events = eventsChannel.receiveAsFlow()
 
     fun selectDate(date: LocalDate) { _uiState.value = _uiState.value.copy(selectedDate = date) }
     fun selectTab(tab: Int) { _uiState.value = _uiState.value.copy(selectedTab = tab) }
     fun showAddHabitDialog() { _uiState.value = _uiState.value.copy(isAddHabitDialogVisible = true) }
     fun dismissAddHabitDialog() { _uiState.value = _uiState.value.copy(isAddHabitDialogVisible = false) }
-    fun clearSnackbarMessage() { _uiState.value = _uiState.value.copy(snackbarMessage = null) }
-
     fun toggleCompletion(habitId: String) {
         val current = _uiState.value
         val dateKey = current.selectedDate.toString()
@@ -47,10 +48,8 @@ class HabitTrackerViewModel(application: Application) : AndroidViewModel(applica
         val normalizedName = habit.name.normalizedHabitName()
         val duplicate = current.habits.any { it.name.normalizedHabitName() == normalizedName }
         if (duplicate) {
-            _uiState.value = current.copy(
-                isAddHabitDialogVisible = false,
-                snackbarMessage = "A habit with that name already exists."
-            )
+            _uiState.value = current.copy(isAddHabitDialogVisible = false)
+            viewModelScope.launch { eventsChannel.send(HabitTrackerEvent.ShowMessage("A habit with that name already exists.")) }
             return
         }
 
@@ -64,6 +63,10 @@ class HabitTrackerViewModel(application: Application) : AndroidViewModel(applica
         _uiState.value = _uiState.value.copy(habits = updated)
         repository.save(updated)
     }
+}
+
+sealed interface HabitTrackerEvent {
+    data class ShowMessage(val message: String) : HabitTrackerEvent
 }
 
 private fun String.normalizedHabitName(): String =
