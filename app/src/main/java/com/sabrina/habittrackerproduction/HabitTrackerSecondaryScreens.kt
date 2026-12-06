@@ -1,0 +1,100 @@
+package com.sabrina.habittrackerproduction
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
+import java.util.UUID
+
+@Composable
+internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) {
+    var period by remember { mutableStateOf("Week") }
+    val completed = habits.sumOf { it.completions.size }
+    val best = habits.maxByOrNull { it.completions.size }
+    LazyColumn(modifier.padding(horizontal = 22.dp), contentPadding = PaddingValues(top = 32.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        item { Text("Your progress", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink); Text("Small steps, seen over time.", fontSize = 14.sp, color = HabitColors.muted) }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatCard("$completed", "TOTAL CHECK-INS", "✦", Modifier.weight(1f))
+                StatCard("${habits.size}", "ACTIVE HABITS", "🌱", Modifier.weight(1f))
+            }
+        }
+        item {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (period == "Week") "Last 7 days" else "This month", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+                    Row {
+                        listOf("Week", "Month").forEach { range ->
+                            TextButton(onClick = { period = range }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
+                                Text(range, color = if (period == range) HabitColors.green else HabitColors.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
+                val values = if (period == "Week") {
+                    (6 downTo 0).map { offset -> habits.sumOf { habit -> habit.completions.count { it == LocalDate.now().minusDays(offset.toLong()).toString() } } }
+                } else {
+                    (3 downTo 0).map { week ->
+                        (0..6).sumOf { day ->
+                            val checkDate = LocalDate.now().minusWeeks(week.toLong()).minusDays(day.toLong()).toString()
+                            habits.sumOf { habit -> habit.completions.count { it == checkDate } }
+                        }
+                    }
+                }
+                val maxValue = (habits.size * if (period == "Week") 1 else 7).coerceAtLeast(1)
+                Row(Modifier.fillMaxWidth().height(126.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+                    values.forEachIndexed { index, value ->
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Box(Modifier.width(25.dp).height((15 + 75f * value / maxValue).dp).clip(RoundedCornerShape(8.dp)).background(if (index == 6) HabitColors.green else HabitColors.paleGreen))
+                            val label = if (period == "Week") LocalDate.now().minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(1) else "W${index + 1}"
+                            Text(label, fontSize = 10.sp, color = HabitColors.muted)
+                        }
+                    }
+                }
+            }
+        }
+        item { Text("Your strongest habit", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink) }
+        if (best != null) item { HabitCard(best, false) {} }
+        item { WeeklyInsight(habits) }
+    }
+}
+
+@Composable
+internal fun ProfileScreen(habits: List<Habit>, modifier: Modifier = Modifier) {
+    Column(modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Text("Your space", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("🌱", fontSize = 38.sp); Text("Growing at your own pace", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+            Text("${habits.size} habits · Started today", fontSize = 13.sp, color = HabitColors.muted)
+        }
+        Text("A good habit is a promise you keep to yourself. Keep it kind, keep it yours.", fontSize = 16.sp, color = HabitColors.green, lineHeight = 24.sp)
+    }
+}
+
+@Composable
+internal fun StatCard(value: String, label: String, icon: String, modifier: Modifier = Modifier) {
+    Column(modifier.clip(RoundedCornerShape(22.dp)).background(Color.White).padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(icon, fontSize = 20.sp); Text(value, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+        Text(label, fontSize = 9.sp, letterSpacing = .7.sp, fontWeight = FontWeight.Bold, color = HabitColors.muted)
+    }
+}
+
