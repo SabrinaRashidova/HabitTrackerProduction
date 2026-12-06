@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1083360998946",
+    "project_id": "habittrack-5b892",
+    "storage_bucket": "habittrack-5b892.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1083360998946:android:03d10f13e0549a63cd7c7b",
+        "android_client_info": {
+          "package_name": "com.sabrina.habittrackerproduction"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyArlhJmbpmyL1TUur0F9vSkA8xS48JFsDs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
