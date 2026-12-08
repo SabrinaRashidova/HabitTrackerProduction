@@ -28,15 +28,17 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 import java.util.UUID
+import androidx.compose.ui.res.stringResource
+import com.sabrina.habittrackerproduction.R
 
 @Composable
 internal fun TopBar(onProfile: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(HabitColors.green), contentAlignment = Alignment.Center) { Text("✦", color = Color.White, fontSize = 20.sp) }
-            Text("day by day", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink, letterSpacing = (-0.3).sp)
+            Text(stringResource(R.string.app_name), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink, letterSpacing = (-0.3).sp)
         }
-        Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0xFFE7E9DF)).clickable(onClick = onProfile), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(42.dp).clip(CircleShape).background(HabitColors.paleGreen).clickable(onClick = onProfile), contentAlignment = Alignment.Center) {
             Text("🌱", fontSize = 21.sp)
         }
     }
@@ -48,9 +50,9 @@ internal fun GreetingBlock(date: LocalDate, progress: Float, completed: Int, tot
     val animated by animateFloatAsState(progress, label = "daily-progress")
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Text(date.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())).uppercase(), color = HabitColors.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-        Text(if (date == LocalDate.now()) "Make today\ncount." else "Show up for\nyourself.", color = HabitColors.ink, fontSize = 35.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.2).sp)
+        Text(stringResource(if (date == LocalDate.now()) R.string.make_today_count else R.string.show_up_for_yourself), color = HabitColors.ink, fontSize = 35.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.2).sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(Color(0xFFE4E7DE))) {
+            Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
                 Box(Modifier.fillMaxWidth(animated).fillMaxHeight().clip(CircleShape).background(HabitColors.green))
             }
             Text("$completed/$total", color = HabitColors.green, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -77,11 +79,11 @@ internal fun WeekPicker(start: LocalDate, selected: LocalDate, onSelect: (LocalD
 
 @Composable
 internal fun FocusCard() {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0xFFE8EFE3)).padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = .8f)), contentAlignment = Alignment.Center) { Text("☀", fontSize = 19.sp, color = HabitColors.green) }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(HabitColors.paleGreen).padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(38.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = .8f)), contentAlignment = Alignment.Center) { Text("☀", fontSize = 19.sp, color = HabitColors.green) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("A gentle reminder", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF36543A))
-            Text("Consistency beats intensity. Keep going.", fontSize = 12.sp, color = Color(0xFF58715A))
+            Text(stringResource(R.string.gentle_reminder), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+            Text(stringResource(R.string.consistency_reminder), fontSize = 12.sp, color = HabitColors.muted)
         }
     }
 }
@@ -95,7 +97,7 @@ internal fun HabitCard(
 ) {
     val scale by animateFloatAsState(if (checked) 1.015f else 1f, label = "habit-check")
     val cardColor by animateColorAsState(
-        if (checked) Color(0xFFEAF2E8) else Color.White,
+        if (checked) HabitColors.paleGreen else MaterialTheme.colorScheme.surface,
         label = "habit-card-color"
     )
     var menuExpanded by remember(habit.id) { mutableStateOf(false) }
@@ -125,7 +127,7 @@ internal fun HabitCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    habit.category,
+                    stringResource(habit.category.localizedCategory()),
                     fontSize = 9.sp,
                     letterSpacing = .8.sp,
                     fontWeight = FontWeight.Bold,
@@ -137,7 +139,7 @@ internal fun HabitCard(
         }
         Box(
             Modifier.size(29.dp).clip(CircleShape)
-                .background(if (checked) HabitColors.green else Color.White)
+                .background(if (checked) HabitColors.green else MaterialTheme.colorScheme.surface)
                 .then(if (!checked) Modifier.background(Color.Transparent) else Modifier),
             contentAlignment = Alignment.Center
         ) {
@@ -147,7 +149,7 @@ internal fun HabitCard(
                 modifier = Modifier.size(29.dp),
                 colors = CheckboxDefaults.colors(
                     checkedColor = HabitColors.green,
-                    uncheckedColor = Color(0xFFD9DDD5),
+                    uncheckedColor = MaterialTheme.colorScheme.outlineVariant,
                     checkmarkColor = Color.White
                 )
             )
@@ -163,7 +165,7 @@ internal fun HabitCard(
                 }
                 DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                     DropdownMenuItem(
-                        text = { Text("Delete habit", color = MaterialTheme.colorScheme.error) },
+                        text = { Text(stringResource(R.string.delete_habit), color = MaterialTheme.colorScheme.error) },
                         onClick = {
                             menuExpanded = false
                             onDelete()
@@ -175,12 +177,21 @@ internal fun HabitCard(
     }
 }
 
+@androidx.annotation.StringRes
+private fun String.localizedCategory(): Int = when (uppercase(Locale.ROOT)) {
+    "WELLNESS" -> R.string.category_wellness
+    "LEARNING" -> R.string.category_learning
+    "FITNESS" -> R.string.category_fitness
+    "MINDFULNESS" -> R.string.category_mindfulness
+    else -> R.string.category
+}
+
 @Composable
 internal fun EmptyState(onAdd: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("🌿", fontSize = 34.sp); Text("Make room for a new ritual", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
-        Text("Start small. Your future self will thank you.", fontSize = 13.sp, color = HabitColors.muted)
-        Button(onClick = onAdd, colors = ButtonDefaults.buttonColors(containerColor = HabitColors.green)) { Text("Create a habit") }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("🌿", fontSize = 34.sp); Text(stringResource(R.string.make_room_for_ritual), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+        Text(stringResource(R.string.future_self_thanks), fontSize = 13.sp, color = HabitColors.muted)
+        Button(onClick = onAdd, colors = ButtonDefaults.buttonColors(containerColor = HabitColors.green)) { Text(stringResource(R.string.create_habit)) }
     }
 }
 

@@ -20,23 +20,35 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.sabrina.habittrackerproduction.ui.settings.SettingsSheet
+import androidx.compose.ui.res.stringResource
+import com.sabrina.habittrackerproduction.R
+import androidx.compose.runtime.mutableStateOf
 
 @Composable
 internal fun HabitTrackerScreen(
     viewModel: HabitTrackerViewModel,
     userEmail: String?,
-    onSignOut: () -> Unit
+    onSignOut: () -> Unit,
+    languageTag: String,
+    darkTheme: Boolean,
+    onLanguageSelected: (String) -> Unit,
+    onDarkThemeChanged: (Boolean) -> Unit
 ) {
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val habits = state.habits
+    val duplicateHabitMessage = stringResource(R.string.duplicate_habit)
     val selectedDate = state.selectedDate
     val completed = habits.count { selectedDate.toString() in it.completions }
     val progress = if (habits.isEmpty()) 0f else completed.toFloat() / habits.size
@@ -44,7 +56,7 @@ internal fun HabitTrackerScreen(
     androidx.compose.runtime.LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is HabitTrackerEvent.ShowMessage -> snackbarHostState.showSnackbar(event.message)
+                HabitTrackerEvent.ShowDuplicateHabitMessage -> snackbarHostState.showSnackbar(duplicateHabitMessage)
             }
         }
     }
@@ -72,6 +84,7 @@ internal fun HabitTrackerScreen(
                 habits = habits,
                 email = userEmail,
                 onSignOut = onSignOut,
+                onOpenSettings = { showSettings = true },
                 modifier = Modifier.fillMaxSize().padding(padding)
             )
         }
@@ -83,17 +96,27 @@ internal fun HabitTrackerScreen(
             onCreate = viewModel::addHabit
         )
     }
+
+    if (showSettings) {
+        SettingsSheet(
+            languageTag = languageTag,
+            darkTheme = darkTheme,
+            onLanguageSelected = onLanguageSelected,
+            onDarkThemeChanged = onDarkThemeChanged,
+            onDismiss = { showSettings = false }
+        )
+    }
 }
 
 @Composable
 private fun HabitNavigationBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
-    NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
-        listOf("Today" to "⌂", "Insights" to "◒", "You" to "○").forEachIndexed { index, item ->
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+        listOf(R.string.today to "⌂", R.string.insights to "◒", R.string.you to "○").forEachIndexed { index, item ->
             NavigationBarItem(
                 selected = selectedTab == index,
                 onClick = { onTabSelected(index) },
                 icon = { Text(item.second, fontSize = 20.sp, fontWeight = FontWeight.Bold) },
-                label = { Text(item.first, fontSize = 11.sp) },
+                label = { Text(stringResource(item.first), fontSize = 11.sp) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = HabitColors.green,
                     selectedTextColor = HabitColors.green,
@@ -146,9 +169,9 @@ private fun TodayScreen(
 private fun HabitListHeader(date: LocalDate, onAddHabit: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
-            Text(if (date == LocalDate.now()) "Your habits" else "Habits", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
-            Text("A little progress adds up.", fontSize = 13.sp, color = HabitColors.muted)
+            Text(stringResource(if (date == LocalDate.now()) R.string.your_habits else R.string.habits), fontSize = 21.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+            Text(stringResource(R.string.little_progress_adds_up), fontSize = 13.sp, color = HabitColors.muted)
         }
-        TextButton(onClick = onAddHabit) { Text("＋  Add", color = HabitColors.green, fontWeight = FontWeight.SemiBold) }
+        TextButton(onClick = onAddHabit) { Text(stringResource(R.string.add), color = HabitColors.green, fontWeight = FontWeight.SemiBold) }
     }
 }

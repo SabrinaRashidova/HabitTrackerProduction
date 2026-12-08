@@ -76,7 +76,7 @@ class HabitTrackerViewModel @Inject constructor(
         when (val result = addHabit(current.userId, current.habits, habit)) {
             AddHabitResult.Duplicate -> {
                 _uiState.value = current.copy(isAddHabitDialogVisible = false)
-                viewModelScope.launch { eventsChannel.send(HabitTrackerEvent.ShowMessage("A habit with that name already exists.")) }
+                viewModelScope.launch { eventsChannel.send(HabitTrackerEvent.ShowDuplicateHabitMessage) }
             }
             is AddHabitResult.Added -> {
                 _uiState.value = current.copy(habits = result.habits, isAddHabitDialogVisible = false)
@@ -93,5 +93,5 @@ class HabitTrackerViewModel @Inject constructor(
 }
 
 sealed interface HabitTrackerEvent {
-    data class ShowMessage(val message: String) : HabitTrackerEvent
+    data object ShowDuplicateHabitMessage : HabitTrackerEvent
 }

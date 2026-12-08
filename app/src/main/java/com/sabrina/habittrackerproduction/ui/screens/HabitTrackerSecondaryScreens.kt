@@ -16,11 +16,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import androidx.compose.ui.res.stringResource
+import com.sabrina.habittrackerproduction.R
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -29,21 +33,21 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
     val completed = habits.sumOf { it.completions.size }
     val best = habits.maxByOrNull { it.completions.size }
     LazyColumn(modifier.padding(horizontal = 22.dp), contentPadding = PaddingValues(top = 32.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        item { Text("Your progress", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink); Text("Small steps, seen over time.", fontSize = 14.sp, color = HabitColors.muted) }
+        item { Text(stringResource(R.string.your_progress), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink); Text(stringResource(R.string.small_steps_seen_over_time), fontSize = 14.sp, color = HabitColors.muted) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard("$completed", "TOTAL CHECK-INS", "✦", Modifier.weight(1f))
-                StatCard("${habits.size}", "ACTIVE HABITS", "🌱", Modifier.weight(1f))
+                StatCard("$completed", stringResource(R.string.total_check_ins), "✦", Modifier.weight(1f))
+                StatCard("${habits.size}", stringResource(R.string.active_habits), "🌱", Modifier.weight(1f))
             }
         }
         item {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (period == "Week") "Last 7 days" else "This month", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+                    Text(stringResource(if (period == "Week") R.string.last_7_days else R.string.this_month), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
                     Row {
                         listOf("Week", "Month").forEach { range ->
                             TextButton(onClick = { period = range }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)) {
-                                Text(range, color = if (period == range) HabitColors.green else HabitColors.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(stringResource(if (range == "Week") R.string.week else R.string.month), color = if (period == range) HabitColors.green else HabitColors.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -70,7 +74,7 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
                 }
             }
         }
-        item { Text("Your strongest habit", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink) }
+        item { Text(stringResource(R.string.your_strongest_habit), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink) }
         if (best != null) item { HabitCard(habit = best, checked = false, onToggle = {}) }
     }
 }
@@ -80,25 +84,37 @@ internal fun ProfileScreen(
     habits: List<Habit>,
     email: String?,
     onSignOut: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val settingsLabel = stringResource(R.string.settings)
     Column(modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Text("Your space", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("🌱", fontSize = 38.sp); Text("Growing at your own pace", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
-            Text(email ?: "Signed in", fontSize = 13.sp, color = HabitColors.muted)
-            Text("${habits.size} habits on this account", fontSize = 13.sp, color = HabitColors.muted)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.your_space), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+            IconButton(onClick = onOpenSettings) {
+                Text(
+                    "⚙",
+                    modifier = Modifier.semantics { contentDescription = settingsLabel },
+                    fontSize = 23.sp,
+                    color = HabitColors.green
+                )
+            }
         }
-        Text("A good habit is a promise you keep to yourself. Keep it kind, keep it yours.", fontSize = 16.sp, color = HabitColors.green, lineHeight = 24.sp)
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("🌱", fontSize = 38.sp); Text(stringResource(R.string.growing_at_your_own_pace), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+            Text(email ?: stringResource(R.string.signed_in), fontSize = 13.sp, color = HabitColors.muted)
+            Text(stringResource(R.string.habits_on_account, habits.size), fontSize = 13.sp, color = HabitColors.muted)
+        }
+        Text(stringResource(R.string.profile_quote), fontSize = 16.sp, color = HabitColors.green, lineHeight = 24.sp)
         Button(onClick = onSignOut, colors = ButtonDefaults.buttonColors(containerColor = HabitColors.green)) {
-            Text("Sign out")
+            Text(stringResource(R.string.sign_out))
         }
     }
 }
 
 @Composable
 internal fun StatCard(value: String, label: String, icon: String, modifier: Modifier = Modifier) {
-    Column(modifier.clip(RoundedCornerShape(22.dp)).background(Color.White).padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(icon, fontSize = 20.sp); Text(value, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
         Text(label, fontSize = 9.sp, letterSpacing = .7.sp, fontWeight = FontWeight.Bold, color = HabitColors.muted)
     }

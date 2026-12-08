@@ -20,7 +20,9 @@ import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.sabrina.habittrackerproduction.R
+import com.sabrina.habittrackerproduction.domain.model.AppSettings
 import com.sabrina.habittrackerproduction.ui.auth.AuthenticationLoading
+import com.sabrina.habittrackerproduction.ui.auth.AuthenticationMessage
 import com.sabrina.habittrackerproduction.ui.auth.AuthenticationScreen
 import com.sabrina.habittrackerproduction.ui.auth.AuthenticationViewModel
 import com.sabrina.habittrackerproduction.ui.viewmodel.HabitTrackerViewModel
@@ -29,7 +31,10 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun HabitTrackerRoot(
     authenticationViewModel: AuthenticationViewModel,
-    habitTrackerViewModel: HabitTrackerViewModel
+    habitTrackerViewModel: HabitTrackerViewModel,
+    settings: AppSettings,
+    onLanguageSelected: (String) -> Unit,
+    onDarkThemeChanged: (Boolean) -> Unit
 ) {
     val authState by authenticationViewModel.uiState.collectAsState()
     val habitState by habitTrackerViewModel.uiState.collectAsState()
@@ -50,6 +55,9 @@ internal fun HabitTrackerRoot(
             onCreateAccount = authenticationViewModel::createAccount,
             onPasswordReset = authenticationViewModel::sendPasswordReset,
             onToggleMode = authenticationViewModel::setSignUpMode,
+            languageTag = settings.languageTag,
+            languageChosen = settings.hasChosenLanguage,
+            onLanguageSelected = onLanguageSelected,
             onGoogleSignIn = {
                 coroutineScope.launch {
                     try {
@@ -66,20 +74,20 @@ internal fun HabitTrackerRoot(
                             val googleToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
                             authenticationViewModel.signInWithGoogleIdToken(googleToken)
                         } else {
-                            authenticationViewModel.showMessage("Google didn’t return a valid sign-in credential. Try again.")
+                            authenticationViewModel.showMessage(AuthenticationMessage.GoogleCredentialInvalid)
                         }
                     } catch (_: GetCredentialCancellationException) {
                         // A dismissed account picker is not an authentication failure.
                     } catch (error: GetCredentialException) {
                         Log.e("HabitTrackerAuth", "Credential Manager failed: ${error.javaClass.simpleName}", error)
                         val message = when (error) {
-                            is NoCredentialException -> "No Google account is available on this device. Add a Google account in Settings, or use email and password."
-                            else -> "Google sign-in failed (${error.javaClass.simpleName}). Check that Google Play services is available and try again."
+                            is NoCredentialException -> AuthenticationMessage.GoogleNoAccount
+                            else -> AuthenticationMessage.GoogleServicesUnavailable
                         }
                         authenticationViewModel.showMessage(message)
                     } catch (error: Exception) {
                         Log.e("HabitTrackerAuth", "Google sign-in request failed", error)
-                        authenticationViewModel.showMessage("Google sign-in couldn’t be completed. Try again.")
+                        authenticationViewModel.showMessage(AuthenticationMessage.GoogleSignInFailed)
                     }
                 }
             }
@@ -88,7 +96,11 @@ internal fun HabitTrackerRoot(
         else -> HabitTrackerScreen(
             viewModel = habitTrackerViewModel,
             userEmail = user.email,
-            onSignOut = authenticationViewModel::signOut
+            onSignOut = authenticationViewModel::signOut,
+            languageTag = settings.languageTag,
+            darkTheme = settings.darkTheme,
+            onLanguageSelected = onLanguageSelected,
+            onDarkThemeChanged = onDarkThemeChanged
         )
     }
 }

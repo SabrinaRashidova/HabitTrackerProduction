@@ -1,8 +1,6 @@
 package com.sabrina.habittrackerproduction.ui.theme
 
-import android.app.Activity
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -10,32 +8,41 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = Color(0xFFB3D5A9),
+    onPrimary = Color(0xFF1C381E),
+    secondary = Color(0xFFD0E8C7),
+    secondaryContainer = Color(0xFF344A34),
+    onSecondaryContainer = Color(0xFFE0F2D9),
+    tertiary = Color(0xFFF0C7A5),
+    background = Color(0xFF121610),
+    onBackground = Color(0xFFE4E9DF),
+    surface = Color(0xFF1B211A),
+    onSurface = Color(0xFFE4E9DF),
+    onSurfaceVariant = Color(0xFFB7C1B2),
+    error = Color(0xFFFFB4AB)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = Color(0xFF557A56),
     onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    secondary = Color(0xFF6F896E),
+    secondaryContainer = Color(0xFFE8EFE3),
+    onSecondaryContainer = Color(0xFF283B2A),
+    tertiary = Color(0xFF805A42),
+    background = Color(0xFFF6F7F2),
+    onBackground = Color(0xFF20231F),
+    surface = Color.White,
+    onSurface = Color(0xFF20231F),
+    onSurfaceVariant = Color(0xFF686E65),
+    error = Color(0xFFBA1A1A)
 )
 
 @Composable
 fun HabitTrackerProductionTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit

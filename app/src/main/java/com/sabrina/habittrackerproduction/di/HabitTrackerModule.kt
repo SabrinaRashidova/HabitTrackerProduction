@@ -4,6 +4,8 @@ import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.sabrina.habittrackerproduction.data.FirebaseAuthenticationRepository
 import com.sabrina.habittrackerproduction.data.SharedPreferencesHabitRepository
+import com.sabrina.habittrackerproduction.data.SharedPreferencesAppSettingsRepository
+import com.sabrina.habittrackerproduction.domain.repository.AppSettingsRepository
 import com.sabrina.habittrackerproduction.domain.repository.AuthenticationRepository
 import com.sabrina.habittrackerproduction.domain.repository.HabitRepository
 import dagger.Module
@@ -29,4 +31,8 @@ object HabitTrackerModule {
     @Singleton
     fun provideHabitRepository(@ApplicationContext context: Context): HabitRepository =
         SharedPreferencesHabitRepository(context)
+
+    @Provides
+    @Singleton
+    fun provideAppSettingsRepository(repository: SharedPreferencesAppSettingsRepository): AppSettingsRepository = repository
 }
