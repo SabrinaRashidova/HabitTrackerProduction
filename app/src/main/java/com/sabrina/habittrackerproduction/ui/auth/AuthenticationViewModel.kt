@@ -2,9 +2,11 @@ package com.sabrina.habittrackerproduction.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import com.google.firebase.auth.FirebaseAuthException
 import com.sabrina.habittrackerproduction.domain.model.AuthUser
 import com.sabrina.habittrackerproduction.domain.repository.AuthenticationRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +22,8 @@ data class AuthenticationUiState(
     val messageIsError: Boolean = true
 )
 
-class AuthenticationViewModel(
+@HiltViewModel
+class AuthenticationViewModel @Inject constructor(
     private val repository: AuthenticationRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AuthenticationUiState())

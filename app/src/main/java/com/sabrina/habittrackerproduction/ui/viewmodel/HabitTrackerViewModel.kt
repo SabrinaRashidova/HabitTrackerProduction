@@ -5,6 +5,7 @@ import com.sabrina.habittrackerproduction.domain.repository.HabitRepository
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.time.LocalDate
 import java.util.Locale
+import javax.inject.Inject
 
 data class HabitTrackerUiState(
     val habits: List<Habit> = emptyList(),
@@ -23,7 +25,8 @@ data class HabitTrackerUiState(
 )
 
 /** Owns screen state and user actions; survives Activity recreation. */
-class HabitTrackerViewModel(private val repository: HabitRepository) : ViewModel() {
+@HiltViewModel
+class HabitTrackerViewModel @Inject constructor(private val repository: HabitRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(HabitTrackerUiState())
     val uiState: StateFlow<HabitTrackerUiState> = _uiState.asStateFlow()
     private val eventsChannel = Channel<HabitTrackerEvent>(capacity = Channel.BUFFERED)

@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
     id("com.google.gms.google-services")
 }
 
@@ -59,6 +61,8 @@ dependencies {
     implementation("com.google.firebase:firebase-analytics")
 
     implementation("com.google.firebase:firebase-auth")
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
 
     // Google Credential Manager dependencies
     implementation("androidx.credentials:credentials:1.3.0")
