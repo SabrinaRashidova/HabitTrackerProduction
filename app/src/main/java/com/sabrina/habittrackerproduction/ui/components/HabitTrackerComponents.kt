@@ -94,10 +94,22 @@ internal fun HabitCard(
     onDelete: (() -> Unit)? = null
 ) {
     val scale by animateFloatAsState(if (checked) 1.015f else 1f, label = "habit-check")
-    val cardColor by animateColorAsState(if (checked) Color(0xFFEAF2E8) else Color.White, label = "habit-card-color")
+    val cardColor by animateColorAsState(
+        if (checked) Color(0xFFEAF2E8) else Color.White,
+        label = "habit-card-color"
+    )
     var menuExpanded by remember(habit.id) { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().scale(scale).animateContentSize().clip(RoundedCornerShape(22.dp)).background(cardColor).clickable(onClick = onToggle).padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(Color(habit.color).copy(alpha = .14f)), contentAlignment = Alignment.Center) { Text(habit.emoji, fontSize = 23.sp) }
+    Row(
+        Modifier.fillMaxWidth().scale(scale).animateContentSize().clip(RoundedCornerShape(22.dp))
+            .background(cardColor).clickable(onClick = onToggle).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(13.dp)
+    ) {
+        Box(
+            Modifier.size(48.dp).clip(RoundedCornerShape(16.dp))
+                .background(Color(habit.color).copy(alpha = .14f)),
+            contentAlignment = Alignment.Center
+        ) { Text(habit.emoji, fontSize = 23.sp) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 habit.name,
@@ -108,18 +120,45 @@ internal fun HabitCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(habit.category, fontSize = 9.sp, letterSpacing = .8.sp, fontWeight = FontWeight.Bold, color = Color(habit.color))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    habit.category,
+                    fontSize = 9.sp,
+                    letterSpacing = .8.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(habit.color)
+                )
                 Text("·", fontSize = 12.sp, color = HabitColors.muted)
                 Text(habit.reminder, fontSize = 11.sp, color = HabitColors.muted)
             }
         }
-        Box(Modifier.size(29.dp).clip(CircleShape).background(if (checked) HabitColors.green else Color.White).then(if (!checked) Modifier.background(Color.Transparent) else Modifier), contentAlignment = Alignment.Center) {
-            Checkbox(checked = checked, onCheckedChange = { onToggle() }, modifier = Modifier.size(29.dp), colors = CheckboxDefaults.colors(checkedColor = HabitColors.green, uncheckedColor = Color(0xFFD9DDD5), checkmarkColor = Color.White))
+        Box(
+            Modifier.size(29.dp).clip(CircleShape)
+                .background(if (checked) HabitColors.green else Color.White)
+                .then(if (!checked) Modifier.background(Color.Transparent) else Modifier),
+            contentAlignment = Alignment.Center
+        ) {
+            Checkbox(
+                checked = checked,
+                onCheckedChange = { onToggle() },
+                modifier = Modifier.size(29.dp),
+                colors = CheckboxDefaults.colors(
+                    checkedColor = HabitColors.green,
+                    uncheckedColor = Color(0xFFD9DDD5),
+                    checkmarkColor = Color.White
+                )
+            )
         }
         if (onDelete != null) {
             Box {
-                TextButton(onClick = { menuExpanded = true }, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(30.dp)) {
+                TextButton(
+                    onClick = { menuExpanded = true },
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.size(30.dp)
+                ) {
                     Text("⋮", fontSize = 20.sp, color = HabitColors.muted)
                 }
                 DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
@@ -133,19 +172,6 @@ internal fun HabitCard(
                 }
             }
         }
-    }
-}
-
-@Composable
-internal fun WeeklyInsight(habits: List<Habit>) {
-    val done = habits.sumOf { it.completions.count { date -> runCatching { LocalDate.parse(date).isAfter(LocalDate.now().minusDays(7)) }.getOrDefault(false) } }
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0xFF252C26)).padding(18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text("THIS WEEK", fontSize = 10.sp, color = Color(0xFFB8C9B4), fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
-            Text("You showed up $done times", fontSize = 16.sp, color = Color.White, fontWeight = FontWeight.SemiBold)
-            Text("Every check-in is a vote for who you want to be.", fontSize = 11.sp, color = Color(0xFFB6BDB5))
-        }
-        Text("✦", fontSize = 26.sp, color = Color(0xFFD5E5B9))
     }
 }
 

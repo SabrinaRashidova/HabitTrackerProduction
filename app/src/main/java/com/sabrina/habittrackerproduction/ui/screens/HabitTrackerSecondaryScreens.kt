@@ -5,7 +5,6 @@ import androidx.annotation.RequiresApi
 import com.sabrina.habittrackerproduction.domain.model.Habit
 import com.sabrina.habittrackerproduction.ui.theme.HabitColors
 import com.sabrina.habittrackerproduction.ui.components.HabitCard
-import com.sabrina.habittrackerproduction.ui.components.WeeklyInsight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -73,7 +72,6 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
         }
         item { Text("Your strongest habit", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink) }
         if (best != null) item { HabitCard(habit = best, checked = false, onToggle = {}) }
-        item { WeeklyInsight(habits) }
     }
 }
 

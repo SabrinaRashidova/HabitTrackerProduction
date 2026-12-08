@@ -8,7 +8,6 @@ import com.sabrina.habittrackerproduction.ui.components.GreetingBlock
 import com.sabrina.habittrackerproduction.ui.components.HabitCard
 import com.sabrina.habittrackerproduction.ui.components.TopBar
 import com.sabrina.habittrackerproduction.ui.components.WeekPicker
-import com.sabrina.habittrackerproduction.ui.components.WeeklyInsight
 import com.sabrina.habittrackerproduction.ui.screens.InsightsScreen
 import com.sabrina.habittrackerproduction.ui.screens.ProfileScreen
 import com.sabrina.habittrackerproduction.ui.theme.HabitColors
@@ -140,7 +139,6 @@ private fun TodayScreen(
                 onDelete = { onHabitDelete(habit.id) }
             )
         }
-        item { WeeklyInsight(habits) }
     }
 }
 
