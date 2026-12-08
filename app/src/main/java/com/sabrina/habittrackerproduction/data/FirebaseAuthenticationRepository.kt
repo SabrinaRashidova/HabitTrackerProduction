@@ -3,8 +3,11 @@ package com.sabrina.habittrackerproduction.data
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.sabrina.habittrackerproduction.domain.model.AuthUser
+import com.sabrina.habittrackerproduction.domain.model.AuthenticationException
+import com.sabrina.habittrackerproduction.domain.model.AuthenticationFailure
 import com.sabrina.habittrackerproduction.domain.repository.AuthenticationRepository
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -60,7 +63,7 @@ private suspend fun Task<AuthResult>.awaitAuthResult(): AuthResult =
                 task.result?.let(continuation::resume)
                     ?: continuation.resumeWithException(IllegalStateException("Authentication returned no result."))
             } else {
-                continuation.resumeWithException(task.exception ?: IllegalStateException("Authentication failed."))
+                continuation.resumeWithException((task.exception ?: IllegalStateException("Authentication failed.")).toAuthenticationException())
             }
         }
     }
@@ -68,6 +71,20 @@ private suspend fun Task<AuthResult>.awaitAuthResult(): AuthResult =
 private suspend fun Task<Void>.awaitCompletion() = suspendCancellableCoroutine { continuation ->
     addOnCompleteListener { task ->
         if (task.isSuccessful) continuation.resume(Unit)
-        else continuation.resumeWithException(task.exception ?: IllegalStateException("Request failed."))
+        else continuation.resumeWithException((task.exception ?: IllegalStateException("Request failed.")).toAuthenticationException())
     }
+}
+
+private fun Throwable.toAuthenticationException(): Throwable {
+    val firebaseErrorCode = (this as? FirebaseAuthException)?.errorCode ?: return this
+    val failure = when (firebaseErrorCode) {
+        "ERROR_INVALID_EMAIL" -> AuthenticationFailure.INVALID_EMAIL
+        "ERROR_EMAIL_ALREADY_IN_USE" -> AuthenticationFailure.EMAIL_IN_USE
+        "ERROR_WEAK_PASSWORD" -> AuthenticationFailure.WEAK_PASSWORD
+        "ERROR_WRONG_PASSWORD", "ERROR_USER_NOT_FOUND", "ERROR_INVALID_CREDENTIAL" -> AuthenticationFailure.INVALID_CREDENTIALS
+        "ERROR_NETWORK_REQUEST_FAILED" -> AuthenticationFailure.NETWORK
+        "ERROR_TOO_MANY_REQUESTS" -> AuthenticationFailure.RATE_LIMITED
+        else -> AuthenticationFailure.UNKNOWN
+    }
+    return AuthenticationException(failure, this)
 }

@@ -3,8 +3,9 @@ package com.sabrina.habittrackerproduction.ui.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import com.google.firebase.auth.FirebaseAuthException
 import com.sabrina.habittrackerproduction.domain.model.AuthUser
+import com.sabrina.habittrackerproduction.domain.model.AuthenticationException
+import com.sabrina.habittrackerproduction.domain.model.AuthenticationFailure
 import com.sabrina.habittrackerproduction.domain.repository.AuthenticationRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -89,13 +90,13 @@ class AuthenticationViewModel @Inject constructor(
         }
     }
 
-    private fun Throwable.toFriendlyMessage(): String = when ((this as? FirebaseAuthException)?.errorCode) {
-        "ERROR_INVALID_EMAIL" -> "Enter a valid email address."
-        "ERROR_EMAIL_ALREADY_IN_USE" -> "An account already exists for this email. Try signing in."
-        "ERROR_WEAK_PASSWORD" -> "Choose a stronger password."
-        "ERROR_WRONG_PASSWORD", "ERROR_USER_NOT_FOUND", "ERROR_INVALID_CREDENTIAL" -> "Email or password is incorrect."
-        "ERROR_NETWORK_REQUEST_FAILED" -> "Check your internet connection and try again."
-        "ERROR_TOO_MANY_REQUESTS" -> "Too many attempts. Wait a little and try again."
-        else -> message?.takeIf { it.isNotBlank() } ?: "We couldn’t complete sign-in. Please try again."
+    private fun Throwable.toFriendlyMessage(): String = when ((this as? AuthenticationException)?.failure) {
+        AuthenticationFailure.INVALID_EMAIL -> "Enter a valid email address."
+        AuthenticationFailure.EMAIL_IN_USE -> "An account already exists for this email. Try signing in."
+        AuthenticationFailure.WEAK_PASSWORD -> "Choose a stronger password."
+        AuthenticationFailure.INVALID_CREDENTIALS -> "Email or password is incorrect."
+        AuthenticationFailure.NETWORK -> "Check your internet connection and try again."
+        AuthenticationFailure.RATE_LIMITED -> "Too many attempts. Wait a little and try again."
+        AuthenticationFailure.UNKNOWN, null -> "We couldn’t complete sign-in. Please try again."
     }
 }

@@ -3,7 +3,11 @@ package com.sabrina.habittrackerproduction.ui.viewmodel
 import android.os.Build
 import androidx.annotation.RequiresApi
 import com.sabrina.habittrackerproduction.domain.model.Habit
-import com.sabrina.habittrackerproduction.domain.repository.HabitRepository
+import com.sabrina.habittrackerproduction.domain.usecase.habit.AddHabit
+import com.sabrina.habittrackerproduction.domain.usecase.habit.AddHabitResult
+import com.sabrina.habittrackerproduction.domain.usecase.habit.DeleteHabit
+import com.sabrina.habittrackerproduction.domain.usecase.habit.LoadHabitsForUser
+import com.sabrina.habittrackerproduction.domain.usecase.habit.ToggleHabitCompletion
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,7 +19,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.time.LocalDate
-import java.util.Locale
 import javax.inject.Inject
 
 data class HabitTrackerUiState @RequiresApi(Build.VERSION_CODES.O) constructor(
@@ -28,7 +31,12 @@ data class HabitTrackerUiState @RequiresApi(Build.VERSION_CODES.O) constructor(
 
 /** Owns screen state and user actions; survives Activity recreation. */
 @HiltViewModel
-class HabitTrackerViewModel @Inject constructor(private val repository: HabitRepository) : ViewModel() {
+class HabitTrackerViewModel @Inject constructor(
+    private val loadHabitsForUser: LoadHabitsForUser,
+    private val addHabit: AddHabit,
+    private val toggleHabitCompletion: ToggleHabitCompletion,
+    private val deleteHabit: DeleteHabit
+) : ViewModel() {
     @RequiresApi(Build.VERSION_CODES.O)
     private val _uiState = MutableStateFlow(HabitTrackerUiState())
     @RequiresApi(Build.VERSION_CODES.O)
@@ -41,7 +49,7 @@ class HabitTrackerViewModel @Inject constructor(private val repository: HabitRep
         val current = _uiState.value
         if (current.userId == userId) return
         _uiState.value = HabitTrackerUiState(
-            habits = userId?.let(repository::load).orEmpty(),
+            habits = loadHabitsForUser(userId),
             userId = userId
         )
     }
@@ -58,41 +66,32 @@ class HabitTrackerViewModel @Inject constructor(private val repository: HabitRep
     fun toggleCompletion(habitId: String) {
         val current = _uiState.value
         val dateKey = current.selectedDate.toString()
-        val updated = current.habits.map { habit ->
-            if (habit.id != habitId) habit
-            else habit.copy(completions = if (dateKey in habit.completions) habit.completions - dateKey else habit.completions + dateKey)
-        }
+        val updated = toggleHabitCompletion(current.userId, current.habits, habitId, dateKey)
         _uiState.value = current.copy(habits = updated)
-        current.userId?.let { repository.save(it, updated) }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
     fun addHabit(habit: Habit) {
         val current = _uiState.value
-        val normalizedName = habit.name.normalizedHabitName()
-        val duplicate = current.habits.any { it.name.normalizedHabitName() == normalizedName }
-        if (duplicate) {
-            _uiState.value = current.copy(isAddHabitDialogVisible = false)
-            viewModelScope.launch { eventsChannel.send(HabitTrackerEvent.ShowMessage("A habit with that name already exists.")) }
-            return
+        when (val result = addHabit(current.userId, current.habits, habit)) {
+            AddHabitResult.Duplicate -> {
+                _uiState.value = current.copy(isAddHabitDialogVisible = false)
+                viewModelScope.launch { eventsChannel.send(HabitTrackerEvent.ShowMessage("A habit with that name already exists.")) }
+            }
+            is AddHabitResult.Added -> {
+                _uiState.value = current.copy(habits = result.habits, isAddHabitDialogVisible = false)
+            }
         }
-
-        val updated = current.habits + habit
-        current.userId?.let { repository.save(it, updated) }
-        _uiState.value = current.copy(habits = updated, isAddHabitDialogVisible = false)
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
     fun deleteHabit(habitId: String) {
-        val updated = _uiState.value.habits.filterNot { it.id == habitId }
-        _uiState.value = _uiState.value.copy(habits = updated)
-        _uiState.value.userId?.let { repository.save(it, updated) }
+        val current = _uiState.value
+        val updated = deleteHabit(current.userId, current.habits, habitId)
+        _uiState.value = current.copy(habits = updated)
     }
 }
 
 sealed interface HabitTrackerEvent {
     data class ShowMessage(val message: String) : HabitTrackerEvent
 }
-
-private fun String.normalizedHabitName(): String =
-    trim().replace(Regex("\\s+"), " ").lowercase(Locale.ROOT)
