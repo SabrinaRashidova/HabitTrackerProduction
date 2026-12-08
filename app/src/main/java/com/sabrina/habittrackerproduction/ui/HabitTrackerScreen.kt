@@ -30,7 +30,11 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 
 @Composable
-internal fun HabitTrackerScreen(viewModel: HabitTrackerViewModel) {
+internal fun HabitTrackerScreen(
+    viewModel: HabitTrackerViewModel,
+    userEmail: String?,
+    onSignOut: () -> Unit
+) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val habits = state.habits
@@ -65,7 +69,12 @@ internal fun HabitTrackerScreen(viewModel: HabitTrackerViewModel) {
                 onProfile = { viewModel.selectTab(2) }
             )
             1 -> InsightsScreen(habits, Modifier.fillMaxSize().padding(padding))
-            else -> ProfileScreen(habits, Modifier.fillMaxSize().padding(padding))
+            else -> ProfileScreen(
+                habits = habits,
+                email = userEmail,
+                onSignOut = onSignOut,
+                modifier = Modifier.fillMaxSize().padding(padding)
+            )
         }
     }
 

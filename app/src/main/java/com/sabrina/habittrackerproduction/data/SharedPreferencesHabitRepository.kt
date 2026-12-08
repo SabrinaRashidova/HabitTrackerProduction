@@ -12,9 +12,32 @@ import org.json.JSONObject
 class SharedPreferencesHabitRepository(context: Context) : HabitRepository {
     private val preferences = context.getSharedPreferences("habit_tracker", Context.MODE_PRIVATE)
 
-    override fun load(): List<Habit> {
-        val saved = preferences.getString("habits", null) ?: return starterHabits
-        return runCatching {
+    override fun load(userId: String): List<Habit> {
+        val userKey = "habits_$userId"
+        val saved = preferences.getString(userKey, null)
+        if (saved != null) return decode(saved).getOrDefault(starterHabits)
+
+        // Preserve pre-authentication local data for the first account that signs in.
+        val legacy = preferences.getString(LEGACY_HABITS_KEY, null) ?: return starterHabits
+        val migratedHabits = decode(legacy).getOrNull() ?: return starterHabits
+        save(userId, migratedHabits)
+        preferences.edit().remove(LEGACY_HABITS_KEY).apply()
+        return migratedHabits
+    }
+
+    override fun save(userId: String, habits: List<Habit>) {
+        val array = JSONArray()
+        habits.forEach { habit ->
+            array.put(JSONObject().apply {
+                put("id", habit.id); put("name", habit.name); put("category", habit.category)
+                put("emoji", habit.emoji); put("color", habit.color); put("reminder", habit.reminder)
+                put("days", JSONArray(habit.days.sorted())); put("completions", JSONArray(habit.completions.sorted()))
+            })
+        }
+        preferences.edit().putString("habits_$userId", array.toString()).apply()
+    }
+
+    private fun decode(saved: String): Result<List<Habit>> = runCatching {
             val array = JSONArray(saved)
             List(array.length()) { index ->
                 val item = array.getJSONObject(index)
@@ -27,18 +50,9 @@ class SharedPreferencesHabitRepository(context: Context) : HabitRepository {
                 Habit(item.getString("id"), item.getString("name"), item.getString("category"),
                     item.getString("emoji"), item.getLong("color"), item.getString("reminder"), days, completions)
             }
-        }.getOrDefault(starterHabits)
     }
 
-    override fun save(habits: List<Habit>) {
-        val array = JSONArray()
-        habits.forEach { habit ->
-            array.put(JSONObject().apply {
-                put("id", habit.id); put("name", habit.name); put("category", habit.category)
-                put("emoji", habit.emoji); put("color", habit.color); put("reminder", habit.reminder)
-                put("days", JSONArray(habit.days.sorted())); put("completions", JSONArray(habit.completions.sorted()))
-            })
-        }
-        preferences.edit().putString("habits", array.toString()).apply()
+    private companion object {
+        const val LEGACY_HABITS_KEY = "habits"
     }
 }

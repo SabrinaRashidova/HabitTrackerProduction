@@ -15,7 +15,8 @@ import java.time.LocalDate
 import java.util.Locale
 
 data class HabitTrackerUiState(
-    val habits: List<Habit>,
+    val habits: List<Habit> = emptyList(),
+    val userId: String? = null,
     val selectedDate: LocalDate = LocalDate.now(),
     val selectedTab: Int = 0,
     val isAddHabitDialogVisible: Boolean = false
@@ -23,10 +24,19 @@ data class HabitTrackerUiState(
 
 /** Owns screen state and user actions; survives Activity recreation. */
 class HabitTrackerViewModel(private val repository: HabitRepository) : ViewModel() {
-    private val _uiState = MutableStateFlow(HabitTrackerUiState(habits = repository.load()))
+    private val _uiState = MutableStateFlow(HabitTrackerUiState())
     val uiState: StateFlow<HabitTrackerUiState> = _uiState.asStateFlow()
     private val eventsChannel = Channel<HabitTrackerEvent>(capacity = Channel.BUFFERED)
     val events = eventsChannel.receiveAsFlow()
+
+    fun activateUser(userId: String?) {
+        val current = _uiState.value
+        if (current.userId == userId) return
+        _uiState.value = HabitTrackerUiState(
+            habits = userId?.let(repository::load).orEmpty(),
+            userId = userId
+        )
+    }
 
     fun selectDate(date: LocalDate) { _uiState.value = _uiState.value.copy(selectedDate = date) }
     fun selectTab(tab: Int) { _uiState.value = _uiState.value.copy(selectedTab = tab) }
@@ -40,7 +50,7 @@ class HabitTrackerViewModel(private val repository: HabitRepository) : ViewModel
             else habit.copy(completions = if (dateKey in habit.completions) habit.completions - dateKey else habit.completions + dateKey)
         }
         _uiState.value = current.copy(habits = updated)
-        repository.save(updated)
+        current.userId?.let { repository.save(it, updated) }
     }
 
     fun addHabit(habit: Habit) {
@@ -54,14 +64,14 @@ class HabitTrackerViewModel(private val repository: HabitRepository) : ViewModel
         }
 
         val updated = current.habits + habit
-        repository.save(updated)
+        current.userId?.let { repository.save(it, updated) }
         _uiState.value = current.copy(habits = updated, isAddHabitDialogVisible = false)
     }
 
     fun deleteHabit(habitId: String) {
         val updated = _uiState.value.habits.filterNot { it.id == habitId }
         _uiState.value = _uiState.value.copy(habits = updated)
-        repository.save(updated)
+        _uiState.value.userId?.let { repository.save(it, updated) }
     }
 }
 

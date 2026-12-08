@@ -1,0 +1,83 @@
+package com.sabrina.habittrackerproduction.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.sabrina.habittrackerproduction.R
+import com.sabrina.habittrackerproduction.ui.auth.AuthenticationLoading
+import com.sabrina.habittrackerproduction.ui.auth.AuthenticationScreen
+import com.sabrina.habittrackerproduction.ui.auth.AuthenticationViewModel
+import com.sabrina.habittrackerproduction.ui.viewmodel.HabitTrackerViewModel
+import kotlinx.coroutines.launch
+
+@Composable
+internal fun HabitTrackerRoot(
+    authenticationViewModel: AuthenticationViewModel,
+    habitTrackerViewModel: HabitTrackerViewModel
+) {
+    val authState by authenticationViewModel.uiState.collectAsState()
+    val habitState by habitTrackerViewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val coroutineScope = rememberCoroutineScope()
+    val user = authState.user
+
+    LaunchedEffect(user?.id) {
+        habitTrackerViewModel.activateUser(user?.id)
+    }
+
+    when {
+        authState.isLoading -> AuthenticationLoading()
+        user == null -> AuthenticationScreen(
+            state = authState,
+            onEmailSignIn = authenticationViewModel::signIn,
+            onCreateAccount = authenticationViewModel::createAccount,
+            onPasswordReset = authenticationViewModel::sendPasswordReset,
+            onToggleMode = authenticationViewModel::setSignUpMode,
+            onGoogleSignIn = {
+                coroutineScope.launch {
+                    try {
+                        val googleOption = GetGoogleIdOption.Builder()
+                            .setFilterByAuthorizedAccounts(false)
+                            .setServerClientId(context.getString(R.string.default_web_client_id))
+                            .build()
+                        val request = GetCredentialRequest.Builder()
+                            .addCredentialOption(googleOption)
+                            .build()
+                        val response = credentialManager.getCredential(context, request)
+                        val credential = response.credential
+                        if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                            val googleToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
+                            authenticationViewModel.signInWithGoogleIdToken(googleToken)
+                        } else {
+                            authenticationViewModel.showMessage("Google didn’t return a valid sign-in credential. Try again.")
+                        }
+                    } catch (_: GetCredentialCancellationException) {
+                        // A dismissed account picker is not an authentication failure.
+                    } catch (_: GetCredentialException) {
+                        authenticationViewModel.showMessage("Google sign-in couldn’t be started. Check your connection and try again.")
+                    } catch (_: Exception) {
+                        authenticationViewModel.showMessage("Google sign-in couldn’t be completed. Try again.")
+                    }
+                }
+            }
+        )
+        habitState.userId != user.id -> AuthenticationLoading()
+        else -> HabitTrackerScreen(
+            viewModel = habitTrackerViewModel,
+            userEmail = user.email,
+            onSignOut = authenticationViewModel::signOut
+        )
+    }
+}

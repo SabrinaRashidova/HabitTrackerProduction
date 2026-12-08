@@ -75,14 +75,23 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
 }
 
 @Composable
-internal fun ProfileScreen(habits: List<Habit>, modifier: Modifier = Modifier) {
+internal fun ProfileScreen(
+    habits: List<Habit>,
+    email: String?,
+    onSignOut: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Text("Your space", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("🌱", fontSize = 38.sp); Text("Growing at your own pace", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
-            Text("${habits.size} habits · Started today", fontSize = 13.sp, color = HabitColors.muted)
+            Text(email ?: "Signed in", fontSize = 13.sp, color = HabitColors.muted)
+            Text("${habits.size} habits on this account", fontSize = 13.sp, color = HabitColors.muted)
         }
         Text("A good habit is a promise you keep to yourself. Keep it kind, keep it yours.", fontSize = 16.sp, color = HabitColors.green, lineHeight = 24.sp)
+        Button(onClick = onSignOut, colors = ButtonDefaults.buttonColors(containerColor = HabitColors.green)) {
+            Text("Sign out")
+        }
     }
 }
 
