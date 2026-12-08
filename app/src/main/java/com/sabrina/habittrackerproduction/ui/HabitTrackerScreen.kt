@@ -14,7 +14,6 @@ import com.sabrina.habittrackerproduction.ui.screens.ProfileScreen
 import com.sabrina.habittrackerproduction.ui.theme.HabitColors
 import com.sabrina.habittrackerproduction.ui.viewmodel.HabitTrackerEvent
 import com.sabrina.habittrackerproduction.ui.viewmodel.HabitTrackerViewModel
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
