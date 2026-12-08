@@ -1,5 +1,7 @@
 package com.sabrina.habittrackerproduction.ui.screens
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import com.sabrina.habittrackerproduction.domain.model.Habit
 import com.sabrina.habittrackerproduction.ui.theme.HabitColors
 import com.sabrina.habittrackerproduction.ui.components.HabitCard
@@ -21,6 +23,7 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) {
     var period by remember { mutableStateOf("Week") }
