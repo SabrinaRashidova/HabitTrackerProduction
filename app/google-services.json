@@ -12,7 +12,20 @@
           "package_name": "com.sabrina.habittrackerproduction"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1083360998946-lml4ok2lgph7edm6t5av69508bcbss9j.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sabrina.habittrackerproduction",
+            "certificate_hash": "04c7a3e5495bc273e201c605e2970ecd095a3e58"
+          }
+        },
+        {
+          "client_id": "1083360998946-p30qb6hqk1ac4a7q6l6v2sfbogf5kkf6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyArlhJmbpmyL1TUur0F9vSkA8xS48JFsDs"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1083360998946-p30qb6hqk1ac4a7q6l6v2sfbogf5kkf6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
