@@ -11,4 +11,6 @@ internal object HabitColors {
     val canvas: Color @Composable get() = MaterialTheme.colorScheme.background
     val green: Color @Composable get() = MaterialTheme.colorScheme.primary
     val paleGreen: Color @Composable get() = MaterialTheme.colorScheme.secondaryContainer
+    val gold: Color @Composable get() = MaterialTheme.colorScheme.tertiary
+    val paleGold: Color @Composable get() = MaterialTheme.colorScheme.tertiaryContainer
 }

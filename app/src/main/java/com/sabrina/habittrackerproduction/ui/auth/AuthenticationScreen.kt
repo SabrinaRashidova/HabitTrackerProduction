@@ -79,7 +79,7 @@ internal fun AuthenticationScreen(
         Box(
             Modifier.size(58.dp).background(HabitColors.green, RoundedCornerShape(19.dp)),
             contentAlignment = Alignment.Center
-        ) { Text("✦", color = Color.White, fontSize = 29.sp) }
+        ) { Text("✦", color = HabitColors.gold, fontSize = 29.sp) }
         Spacer(Modifier.height(20.dp))
         Text(stringResource(if (state.isSignUp) R.string.auth_title_signup else R.string.auth_title_signin), fontSize = 31.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
         Text(

@@ -35,7 +35,7 @@ import com.sabrina.habittrackerproduction.R
 internal fun TopBar(onProfile: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(HabitColors.green), contentAlignment = Alignment.Center) { Text("✦", color = Color.White, fontSize = 20.sp) }
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(HabitColors.green), contentAlignment = Alignment.Center) { Text("✦", color = HabitColors.gold, fontSize = 20.sp) }
             Text(stringResource(R.string.app_name), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink, letterSpacing = (-0.3).sp)
         }
         Box(Modifier.size(42.dp).clip(CircleShape).background(HabitColors.paleGreen).clickable(onClick = onProfile), contentAlignment = Alignment.Center) {
@@ -53,7 +53,7 @@ internal fun GreetingBlock(date: LocalDate, progress: Float, completed: Int, tot
         Text(stringResource(if (date == LocalDate.now()) R.string.make_today_count else R.string.show_up_for_yourself), color = HabitColors.ink, fontSize = 35.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.2).sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
-                Box(Modifier.fillMaxWidth(animated).fillMaxHeight().clip(CircleShape).background(HabitColors.green))
+                Box(Modifier.fillMaxWidth(animated).fillMaxHeight().clip(CircleShape).background(HabitColors.gold))
             }
             Text("$completed/$total", color = HabitColors.green, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
@@ -71,7 +71,7 @@ internal fun WeekPicker(start: LocalDate, selected: LocalDate, onSelect: (LocalD
                 .clickable { onSelect(date) }.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(1), fontSize = 11.sp, color = if (active) Color.White.copy(alpha = .75f) else HabitColors.muted, fontWeight = FontWeight.Medium)
                 Text(date.dayOfMonth.toString(), fontSize = 14.sp, color = if (active) Color.White else HabitColors.ink, fontWeight = FontWeight.Bold)
-                Box(Modifier.size(4.dp).clip(CircleShape).background(if (date == LocalDate.now() && !active) HabitColors.green else if (active) Color.White.copy(alpha = .8f) else Color.Transparent))
+                Box(Modifier.size(4.dp).clip(CircleShape).background(if (date == LocalDate.now() && !active) HabitColors.gold else if (active) Color.White.copy(alpha = .8f) else Color.Transparent))
             }
         }
     }
@@ -79,8 +79,8 @@ internal fun WeekPicker(start: LocalDate, selected: LocalDate, onSelect: (LocalD
 
 @Composable
 internal fun FocusCard() {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(HabitColors.paleGreen).padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(38.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = .8f)), contentAlignment = Alignment.Center) { Text("☀", fontSize = 19.sp, color = HabitColors.green) }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(HabitColors.paleGold).padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(38.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = .8f)), contentAlignment = Alignment.Center) { Text("☀", fontSize = 19.sp, color = HabitColors.gold) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(stringResource(R.string.gentle_reminder), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
             Text(stringResource(R.string.consistency_reminder), fontSize = 12.sp, color = HabitColors.muted)

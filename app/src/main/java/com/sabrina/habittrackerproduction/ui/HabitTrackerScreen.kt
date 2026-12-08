@@ -32,7 +32,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.sabrina.habittrackerproduction.ui.settings.SettingsSheet
 import androidx.compose.ui.res.stringResource
 import com.sabrina.habittrackerproduction.R
-import androidx.compose.runtime.mutableStateOf
 
 @Composable
 internal fun HabitTrackerScreen(

@@ -66,7 +66,7 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
                 Row(Modifier.fillMaxWidth().height(126.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                     values.forEachIndexed { index, value ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.width(25.dp).height((15 + 75f * value / maxValue).dp).clip(RoundedCornerShape(8.dp)).background(if (index == 6) HabitColors.green else HabitColors.paleGreen))
+                            Box(Modifier.width(25.dp).height((15 + 75f * value / maxValue).dp).clip(RoundedCornerShape(8.dp)).background(if (index == 6) HabitColors.gold else HabitColors.paleGold))
                             val label = if (period == "Week") LocalDate.now().minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(1) else "W${index + 1}"
                             Text(label, fontSize = 10.sp, color = HabitColors.muted)
                         }
@@ -91,12 +91,12 @@ internal fun ProfileScreen(
     Column(modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.your_space), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
-            IconButton(onClick = onOpenSettings) {
+            IconButton(onClick = onOpenSettings, modifier = Modifier.clip(RoundedCornerShape(15.dp)).background(HabitColors.paleGold)) {
                 Text(
                     "⚙",
                     modifier = Modifier.semantics { contentDescription = settingsLabel },
                     fontSize = 23.sp,
-                    color = HabitColors.green
+                    color = HabitColors.gold
                 )
             }
         }
@@ -115,7 +115,7 @@ internal fun ProfileScreen(
 @Composable
 internal fun StatCard(value: String, label: String, icon: String, modifier: Modifier = Modifier) {
     Column(modifier.clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).padding(17.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(icon, fontSize = 20.sp); Text(value, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+        Text(icon, fontSize = 20.sp, color = HabitColors.gold); Text(value, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
         Text(label, fontSize = 9.sp, letterSpacing = .7.sp, fontWeight = FontWeight.Bold, color = HabitColors.muted)
     }
 }

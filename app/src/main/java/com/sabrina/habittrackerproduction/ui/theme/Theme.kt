@@ -16,12 +16,15 @@ private val DarkColorScheme = darkColorScheme(
     secondary = Color(0xFFD0E8C7),
     secondaryContainer = Color(0xFF344A34),
     onSecondaryContainer = Color(0xFFE0F2D9),
-    tertiary = Color(0xFFF0C7A5),
-    background = Color(0xFF121610),
-    onBackground = Color(0xFFE4E9DF),
-    surface = Color(0xFF1B211A),
+    tertiary = Color(0xFFFFD166),
+    tertiaryContainer = Color(0xFF4A3A17),
+    onTertiaryContainer = Color(0xFFFFE8B0),
+    background = Color(0xFF151610),
+    onBackground = Color(0xFFF0EEE4),
+    surface = Color(0xFF201F18),
     onSurface = Color(0xFFE4E9DF),
-    onSurfaceVariant = Color(0xFFB7C1B2),
+    onSurfaceVariant = Color(0xFFC5C0AE),
+    surfaceVariant = Color(0xFF343126),
     error = Color(0xFFFFB4AB)
 )
 
@@ -31,12 +34,15 @@ private val LightColorScheme = lightColorScheme(
     secondary = Color(0xFF6F896E),
     secondaryContainer = Color(0xFFE8EFE3),
     onSecondaryContainer = Color(0xFF283B2A),
-    tertiary = Color(0xFF805A42),
-    background = Color(0xFFF6F7F2),
+    tertiary = Color(0xFFAD7616),
+    tertiaryContainer = Color(0xFFFFE8B0),
+    onTertiaryContainer = Color(0xFF533900),
+    background = Color(0xFFFAF8F0),
     onBackground = Color(0xFF20231F),
     surface = Color.White,
     onSurface = Color(0xFF20231F),
-    onSurfaceVariant = Color(0xFF686E65),
+    onSurfaceVariant = Color(0xFF706B5B),
+    surfaceVariant = Color(0xFFF0EBDD),
     error = Color(0xFFBA1A1A)
 )
 
