@@ -18,16 +18,15 @@ class SharedPreferencesAppSettingsRepository @Inject constructor(
     private val mutableSettings = MutableStateFlow(
         AppSettings(
             languageTag = preferences.getString(KEY_LANGUAGE, "en") ?: "en",
-            darkTheme = preferences.getBoolean(KEY_DARK_THEME, false),
-            hasChosenLanguage = preferences.getBoolean(KEY_LANGUAGE_CHOSEN, false)
+            darkTheme = preferences.getBoolean(KEY_DARK_THEME, false)
         )
     )
 
     override val settings: StateFlow<AppSettings> = mutableSettings.asStateFlow()
 
     override fun setLanguage(languageTag: String) {
-        preferences.edit().putString(KEY_LANGUAGE, languageTag).putBoolean(KEY_LANGUAGE_CHOSEN, true).apply()
-        mutableSettings.value = mutableSettings.value.copy(languageTag = languageTag, hasChosenLanguage = true)
+        preferences.edit().putString(KEY_LANGUAGE, languageTag).apply()
+        mutableSettings.value = mutableSettings.value.copy(languageTag = languageTag)
     }
 
     override fun setDarkTheme(enabled: Boolean) {
@@ -39,6 +38,5 @@ class SharedPreferencesAppSettingsRepository @Inject constructor(
         const val PREFERENCES_NAME = "app_settings"
         const val KEY_LANGUAGE = "language_tag"
         const val KEY_DARK_THEME = "dark_theme"
-        const val KEY_LANGUAGE_CHOSEN = "language_chosen"
     }
 }

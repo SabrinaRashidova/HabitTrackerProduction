@@ -56,7 +56,6 @@ internal fun HabitTrackerRoot(
             onPasswordReset = authenticationViewModel::sendPasswordReset,
             onToggleMode = authenticationViewModel::setSignUpMode,
             languageTag = settings.languageTag,
-            languageChosen = settings.hasChosenLanguage,
             onLanguageSelected = onLanguageSelected,
             onGoogleSignIn = {
                 coroutineScope.launch {

@@ -54,7 +54,6 @@ internal fun AuthenticationScreen(
     onGoogleSignIn: () -> Unit,
     onToggleMode: (Boolean) -> Unit,
     languageTag: String,
-    languageChosen: Boolean,
     onLanguageSelected: (String) -> Unit
 ) {
     var email by rememberSaveable { mutableStateOf("") }
@@ -65,16 +64,14 @@ internal fun AuthenticationScreen(
     Column(
         modifier = Modifier.fillMaxSize().background(HabitColors.canvas).verticalScroll(rememberScrollState()).padding(horizontal = 26.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Top
     ) {
+        Spacer(Modifier.height(24.dp))
         LanguageSelector(
             selectedTag = languageTag,
             onSelected = onLanguageSelected,
             modifier = androidx.compose.ui.Modifier.align(Alignment.End)
         )
-        if (!languageChosen) {
-            Text(stringResource(R.string.choose_language_to_continue), color = HabitColors.muted, fontSize = 12.sp)
-        }
         Spacer(Modifier.height(14.dp))
         Box(
             Modifier.size(58.dp).background(HabitColors.green, RoundedCornerShape(19.dp)),
@@ -123,9 +120,10 @@ internal fun AuthenticationScreen(
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
             )
+            Spacer(Modifier.height(16.dp))
         } else {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                TextButton(onClick = { onPasswordReset(email) }, enabled = !state.isSubmitting && languageChosen) {
+                TextButton(onClick = { onPasswordReset(email) }, enabled = !state.isSubmitting) {
                     Text(stringResource(R.string.forgot_password), color = HabitColors.green)
                 }
             }
@@ -146,7 +144,7 @@ internal fun AuthenticationScreen(
                 else onEmailSignIn(email, password)
             },
             modifier = Modifier.fillMaxWidth().height(52.dp),
-            enabled = !state.isSubmitting && languageChosen,
+            enabled = !state.isSubmitting,
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = HabitColors.green)
         ) {
@@ -163,7 +161,7 @@ internal fun AuthenticationScreen(
         Button(
             onClick = onGoogleSignIn,
             modifier = Modifier.fillMaxWidth().height(52.dp),
-            enabled = !state.isSubmitting && languageChosen,
+            enabled = !state.isSubmitting,
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surface, contentColor = HabitColors.ink)
         ) {
@@ -178,6 +176,7 @@ internal fun AuthenticationScreen(
                 color = HabitColors.green
             )
         }
+        Spacer(Modifier.height(24.dp))
     }
 }
 
