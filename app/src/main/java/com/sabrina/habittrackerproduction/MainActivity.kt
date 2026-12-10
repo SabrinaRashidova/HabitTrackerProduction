@@ -7,7 +7,9 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import androidx.core.view.WindowCompat
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import dagger.hilt.android.AndroidEntryPoint
@@ -28,6 +30,12 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             val settings by appSettingsViewModel.settings.collectAsState()
+            SideEffect {
+                val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+                val useDarkSystemBarIcons = !settings.darkTheme
+                insetsController.isAppearanceLightStatusBars = useDarkSystemBarIcons
+                insetsController.isAppearanceLightNavigationBars = useDarkSystemBarIcons
+            }
             LaunchedEffect(settings.languageTag) {
                 if (AppCompatDelegate.getApplicationLocales().toLanguageTags() != settings.languageTag) {
                     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(settings.languageTag))
