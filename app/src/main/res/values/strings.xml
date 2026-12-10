@@ -9,7 +9,7 @@
     <string name="about">About</string>
     <string name="about_description">Build better days, one habit at a time.</string>
     <string name="auth_title_signup">Start growing.</string>
-    <string name="auth_title_signin">Welcome back.</string>
+    <string name="auth_title_signin">Welcome!</string>
     <string name="auth_subtitle_signup">Create an account and build better days.</string>
     <string name="auth_subtitle_signin">Sign in to keep your progress going.</string>
     <string name="email_address">Email address</string>

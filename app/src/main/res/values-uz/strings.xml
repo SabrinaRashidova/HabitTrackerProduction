@@ -9,7 +9,7 @@
     <string name="about">Ilova haqida</string>
     <string name="about_description">Har kuni bitta odat bilan yaxshiroq bo‘ling.</string>
     <string name="auth_title_signup">O‘sishni boshlang.</string>
-    <string name="auth_title_signin">Qaytganingizdan xursandmiz.</string>
+    <string name="auth_title_signin">Xush kelibsiz!</string>
     <string name="auth_subtitle_signup">Hisob yarating va kunlaringizni yaxshilang.</string>
     <string name="auth_subtitle_signin">Natijalaringizni davom ettirish uchun kiring.</string>
     <string name="email_address">Elektron pochta</string>
