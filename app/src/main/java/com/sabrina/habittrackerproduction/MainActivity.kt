@@ -47,7 +47,8 @@ class MainActivity : AppCompatActivity() {
                     viewModel,
                     settings = settings,
                     onLanguageSelected = appSettingsViewModel::setLanguage,
-                    onDarkThemeChanged = appSettingsViewModel::setDarkTheme
+                    onDarkThemeChanged = appSettingsViewModel::setDarkTheme,
+                    onWelcomeSeen = appSettingsViewModel::markWelcomeSeen
                 )
             }
         }

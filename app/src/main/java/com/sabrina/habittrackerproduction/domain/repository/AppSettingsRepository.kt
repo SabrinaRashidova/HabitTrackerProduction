@@ -7,4 +7,5 @@ interface AppSettingsRepository {
     val settings: StateFlow<AppSettings>
     fun setLanguage(languageTag: String)
     fun setDarkTheme(enabled: Boolean)
+    fun markWelcomeSeen()
 }

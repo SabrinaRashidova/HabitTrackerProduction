@@ -1,6 +1,21 @@
 package com.sabrina.habittrackerproduction.ui.auth
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
+
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,12 +40,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +64,7 @@ import com.sabrina.habittrackerproduction.ui.theme.HabitColors
 import com.sabrina.habittrackerproduction.ui.settings.LanguageSelector
 import androidx.compose.ui.res.stringResource
 import com.sabrina.habittrackerproduction.R
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun AuthenticationScreen(
@@ -60,9 +81,24 @@ internal fun AuthenticationScreen(
     var password by rememberSaveable { mutableStateOf("") }
     var confirmPassword by rememberSaveable { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
+    var hasEntered by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { hasEntered = true }
+    val entranceAlpha by animateFloatAsState(
+        targetValue = if (hasEntered) 1f else 0f,
+        animationSpec = tween(durationMillis = 650),
+        label = "welcome-entrance-alpha"
+    )
+    val entranceOffset by animateFloatAsState(
+        targetValue = if (hasEntered) 0f else 24f,
+        animationSpec = tween(durationMillis = 650),
+        label = "welcome-entrance-offset"
+    )
 
     Column(
-        modifier = Modifier.fillMaxSize().background(HabitColors.canvas).verticalScroll(rememberScrollState()).padding(horizontal = 26.dp),
+        modifier = Modifier.fillMaxSize().graphicsLayer {
+            alpha = entranceAlpha
+            translationY = entranceOffset
+        }.background(HabitColors.canvas).verticalScroll(rememberScrollState()).padding(horizontal = 26.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
@@ -73,16 +109,26 @@ internal fun AuthenticationScreen(
             modifier = androidx.compose.ui.Modifier.align(Alignment.End)
         )
         Spacer(Modifier.height(14.dp))
-        Box(
-            Modifier.size(58.dp).background(HabitColors.green, RoundedCornerShape(19.dp)),
-            contentAlignment = Alignment.Center
-        ) { Text("✦", color = HabitColors.gold, fontSize = 29.sp) }
+        AnimatedVisibility(visible = hasEntered, enter = scaleIn(spring(dampingRatio = 0.42f, stiffness = 260f)) + fadeIn(tween(450))) {
+            WelcomeMark()
+        }
         Spacer(Modifier.height(20.dp))
-        Text(stringResource(if (state.isSignUp) R.string.auth_title_signup else R.string.auth_title_signin), fontSize = 31.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
-        Text(
-            stringResource(if (state.isSignUp) R.string.auth_subtitle_signup else R.string.auth_subtitle_signin),
-            fontSize = 14.sp, color = HabitColors.muted
-        )
+        AnimatedContent(
+            targetState = state.isSignUp,
+            transitionSpec = {
+                (fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 4 }) togetherWith
+                    (fadeOut(tween(120)) + slideOutVertically(tween(160)) { -it / 5 })
+            },
+            label = "auth-welcome-copy"
+        ) { signingUp ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(if (signingUp) R.string.auth_title_signup else R.string.auth_title_signin), fontSize = 31.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+                Text(
+                    stringResource(if (signingUp) R.string.auth_subtitle_signup else R.string.auth_subtitle_signin),
+                    fontSize = 14.sp, color = HabitColors.muted
+                )
+            }
+        }
         Spacer(Modifier.height(28.dp))
 
         OutlinedTextField(
@@ -109,7 +155,7 @@ internal fun AuthenticationScreen(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = if (state.isSignUp) ImeAction.Next else ImeAction.Done)
         )
 
-        if (state.isSignUp) {
+        AnimatedVisibility(visible = state.isSignUp, enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 3 }, exit = fadeOut(tween(100)) + slideOutVertically(tween(140)) { -it / 5 }) {
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = confirmPassword,
@@ -121,7 +167,8 @@ internal fun AuthenticationScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
             )
             Spacer(Modifier.height(16.dp))
-        } else {
+        }
+        AnimatedVisibility(visible = !state.isSignUp, enter = fadeIn(tween(180)), exit = fadeOut(tween(100))) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                 TextButton(onClick = { onPasswordReset(email) }, enabled = !state.isSubmitting) {
                     Text(stringResource(R.string.forgot_password), color = HabitColors.green)
@@ -177,6 +224,55 @@ internal fun AuthenticationScreen(
             )
         }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun WelcomeMark() {
+    val green = HabitColors.green
+    val gold = HabitColors.gold
+    val orbitRotation = remember { Animatable(-72f) }
+    val starRotation = remember { Animatable(-95f) }
+    LaunchedEffect(Unit) {
+        launch { orbitRotation.animateTo(285f, tween(1250, easing = FastOutSlowInEasing)) }
+        starRotation.animateTo(0f, spring(dampingRatio = .42f, stiffness = 260f))
+    }
+    Box(Modifier.size(94.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val radius = size.minDimension * .44f
+            drawCircle(
+                color = green.copy(alpha = .24f),
+                radius = radius,
+                center = center,
+                style = Stroke(width = 1.4.dp.toPx())
+            )
+            val orbitRadians = Math.toRadians(orbitRotation.value.toDouble()).toFloat()
+            drawCircle(
+                color = gold,
+                radius = 4.5.dp.toPx(),
+                center = Offset(
+                    center.x + kotlin.math.cos(orbitRadians) * radius,
+                    center.y + kotlin.math.sin(orbitRadians) * radius
+                )
+            )
+            drawCircle(
+                color = green.copy(alpha = .65f),
+                radius = 2.5.dp.toPx(),
+                center = Offset(center.x, center.y - radius)
+            )
+        }
+        Box(
+            Modifier.size(62.dp).background(green, RoundedCornerShape(21.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                "✦",
+                modifier = Modifier.graphicsLayer { rotationZ = starRotation.value },
+                color = gold,
+                fontSize = 32.sp
+            )
+        }
     }
 }
 

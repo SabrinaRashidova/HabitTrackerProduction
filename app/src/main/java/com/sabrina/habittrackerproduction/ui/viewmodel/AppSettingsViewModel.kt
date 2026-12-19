@@ -13,4 +13,5 @@ class AppSettingsViewModel @Inject constructor(
 
     fun setLanguage(languageTag: String) = repository.setLanguage(languageTag)
     fun setDarkTheme(enabled: Boolean) = repository.setDarkTheme(enabled)
+    fun markWelcomeSeen() = repository.markWelcomeSeen()
 }

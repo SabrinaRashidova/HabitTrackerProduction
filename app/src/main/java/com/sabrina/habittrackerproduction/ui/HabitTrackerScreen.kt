@@ -9,6 +9,13 @@ import com.sabrina.habittrackerproduction.ui.screens.TodayScreen
 import com.sabrina.habittrackerproduction.ui.theme.HabitColors
 import com.sabrina.habittrackerproduction.ui.viewmodel.HabitTrackerViewModel
 import androidx.compose.foundation.layout.*
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -16,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,30 +56,41 @@ internal fun HabitTrackerScreen(
         containerColor = HabitColors.canvas,
         bottomBar = { HabitNavigationBar(state.selectedTab, viewModel::selectTab) }
     ) { padding ->
-        when (state.selectedTab) {
-            0 -> TodayScreen(
-                habits = scheduledHabits,
-                hasHabitsInAccount = habits.isNotEmpty(),
-                selectedDate = selectedDate,
-                canToggleCompletion = canToggleCompletion,
-                completed = completed,
-                progress = progress,
-                modifier = Modifier.fillMaxSize().padding(padding),
-                onDateSelected = viewModel::selectDate,
-                onHabitToggle = viewModel::toggleCompletion,
-                onHabitDelete = viewModel::deleteHabit,
-                onHabitEdit = viewModel::showEditHabitDialog,
-                onAddHabit = viewModel::showAddHabitDialog,
-                onProfile = { viewModel.selectTab(2) }
-            )
-            1 -> InsightsScreen(habits, Modifier.fillMaxSize().padding(padding))
-            else -> ProfileScreen(
-                habits = habits,
-                email = userEmail,
-                onSignOut = onSignOut,
-                onOpenSettings = { showSettings = true },
-                modifier = Modifier.fillMaxSize().padding(padding)
-            )
+        AnimatedContent(
+            targetState = state.selectedTab,
+            modifier = Modifier.fillMaxSize().padding(padding),
+            transitionSpec = {
+                val direction = if (targetState >= initialState) 1 else -1
+                (fadeIn(tween(280)) + slideInHorizontally(tween(420)) { direction * it / 3 }) togetherWith
+                    (fadeOut(tween(180)) + slideOutHorizontally(tween(320)) { -direction * it / 4 })
+            },
+            label = "main-tab-transition"
+        ) { tab ->
+            when (tab) {
+                0 -> TodayScreen(
+                    habits = scheduledHabits,
+                    hasHabitsInAccount = habits.isNotEmpty(),
+                    selectedDate = selectedDate,
+                    canToggleCompletion = canToggleCompletion,
+                    completed = completed,
+                    progress = progress,
+                    modifier = Modifier.fillMaxSize(),
+                    onDateSelected = viewModel::selectDate,
+                    onHabitToggle = viewModel::toggleCompletion,
+                    onHabitDelete = viewModel::deleteHabit,
+                    onHabitEdit = viewModel::showEditHabitDialog,
+                    onAddHabit = viewModel::showAddHabitDialog,
+                    onProfile = { viewModel.selectTab(2) }
+                )
+                1 -> InsightsScreen(habits, Modifier.fillMaxSize())
+                else -> ProfileScreen(
+                    habits = habits,
+                    email = userEmail,
+                    onSignOut = onSignOut,
+                    onOpenSettings = { showSettings = true },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
     }
 
@@ -103,7 +122,14 @@ private fun HabitNavigationBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
             NavigationBarItem(
                 selected = selectedTab == index,
                 onClick = { onTabSelected(index) },
-                icon = { Text(item.second, fontSize = 20.sp, fontWeight = FontWeight.Bold) },
+                icon = {
+                    val iconScale by androidx.compose.animation.core.animateFloatAsState(
+                        targetValue = if (selectedTab == index) 1.12f else 1f,
+                        animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 500f),
+                        label = "navigation-icon-scale-$index"
+                    )
+                    Text(item.second, modifier = Modifier.scale(iconScale), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                },
                 label = { Text(stringResource(item.first), fontSize = 11.sp) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = HabitColors.green,

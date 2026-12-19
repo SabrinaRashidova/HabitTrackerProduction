@@ -19,7 +19,11 @@ class SharedPreferencesAppSettingsRepository @Inject constructor(
     private val mutableSettings = MutableStateFlow(
         AppSettings(
             languageTag = preferences.getString(KEY_LANGUAGE, "en") ?: "en",
-            darkTheme = preferences.getBoolean(KEY_DARK_THEME, false)
+            darkTheme = preferences.getBoolean(KEY_DARK_THEME, false),
+            hasSeenWelcome = preferences.getBoolean(
+                KEY_HAS_SEEN_WELCOME,
+                preferences.contains(KEY_LANGUAGE) || preferences.contains(KEY_DARK_THEME)
+            )
         )
     )
 
@@ -35,9 +39,15 @@ class SharedPreferencesAppSettingsRepository @Inject constructor(
         mutableSettings.value = mutableSettings.value.copy(darkTheme = enabled)
     }
 
+    override fun markWelcomeSeen() {
+        preferences.edit { putBoolean(KEY_HAS_SEEN_WELCOME, true) }
+        mutableSettings.value = mutableSettings.value.copy(hasSeenWelcome = true)
+    }
+
     private companion object {
         const val PREFERENCES_NAME = "app_settings"
         const val KEY_LANGUAGE = "language_tag"
         const val KEY_DARK_THEME = "dark_theme"
+        const val KEY_HAS_SEEN_WELCOME = "has_seen_welcome"
     }
 }

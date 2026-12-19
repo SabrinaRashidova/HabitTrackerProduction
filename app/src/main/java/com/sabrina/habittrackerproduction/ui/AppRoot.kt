@@ -26,6 +26,7 @@ import com.sabrina.habittrackerproduction.ui.auth.AuthenticationLoading
 import com.sabrina.habittrackerproduction.ui.auth.AuthenticationMessage
 import com.sabrina.habittrackerproduction.ui.auth.AuthenticationScreen
 import com.sabrina.habittrackerproduction.ui.auth.AuthenticationViewModel
+import com.sabrina.habittrackerproduction.ui.auth.WelcomeIntro
 import com.sabrina.habittrackerproduction.ui.viewmodel.HabitTrackerViewModel
 import kotlinx.coroutines.launch
 
@@ -35,7 +36,8 @@ internal fun HabitTrackerRoot(
     habitTrackerViewModel: HabitTrackerViewModel,
     settings: AppSettings,
     onLanguageSelected: (String) -> Unit,
-    onDarkThemeChanged: (Boolean) -> Unit
+    onDarkThemeChanged: (Boolean) -> Unit,
+    onWelcomeSeen: () -> Unit
 ) {
     val authState by authenticationViewModel.uiState.collectAsState()
     val habitState by habitTrackerViewModel.uiState.collectAsState()
@@ -51,6 +53,7 @@ internal fun HabitTrackerRoot(
 
     when {
         authState.isLoading -> AuthenticationLoading()
+        user == null && !settings.hasSeenWelcome -> WelcomeIntro(onComplete = onWelcomeSeen)
         user == null -> AuthenticationScreen(
             state = authState,
             onEmailSignIn = authenticationViewModel::signIn,
