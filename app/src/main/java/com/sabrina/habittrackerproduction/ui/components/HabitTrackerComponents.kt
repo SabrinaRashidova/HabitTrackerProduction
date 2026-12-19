@@ -137,7 +137,7 @@ internal fun HabitCard(
     habit: Habit,
     checked: Boolean,
     canToggleCompletion: Boolean = true,
-    onToggle: () -> Unit,
+    onToggle: (() -> Unit)?,
     onDelete: (() -> Unit)? = null
 ) {
     val scale by animateFloatAsState(if (checked) 1.015f else 1f, label = "habit-check")
@@ -148,7 +148,15 @@ internal fun HabitCard(
     var menuExpanded by remember(habit.id) { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().scale(scale).animateContentSize().clip(RoundedCornerShape(22.dp))
-            .background(cardColor).clickable(enabled = canToggleCompletion, onClick = onToggle).padding(16.dp),
+            .background(cardColor)
+            .then(
+                if (canToggleCompletion && onToggle != null) {
+                    Modifier.clickable(onClick = { onToggle() })
+                } else {
+                    Modifier
+                }
+            )
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(13.dp)
     ) {
@@ -182,23 +190,25 @@ internal fun HabitCard(
                 Text(habit.reminder, fontSize = 11.sp, color = HabitColors.muted)
             }
         }
-        Box(
-            Modifier.size(29.dp).clip(CircleShape)
-                .background(if (checked) HabitColors.green else MaterialTheme.colorScheme.surface)
-                .then(if (!checked) Modifier.background(Color.Transparent) else Modifier),
-            contentAlignment = Alignment.Center
-        ) {
-            Checkbox(
-                checked = checked,
-                onCheckedChange = { onToggle() },
-                enabled = canToggleCompletion,
-                modifier = Modifier.size(29.dp),
-                colors = CheckboxDefaults.colors(
-                    checkedColor = HabitColors.green,
-                    uncheckedColor = MaterialTheme.colorScheme.outlineVariant,
-                    checkmarkColor = Color.White
+        if (onToggle != null) {
+            Box(
+                Modifier.size(29.dp).clip(CircleShape)
+                    .background(if (checked) HabitColors.green else MaterialTheme.colorScheme.surface)
+                    .then(if (!checked) Modifier.background(Color.Transparent) else Modifier),
+                contentAlignment = Alignment.Center
+            ) {
+                Checkbox(
+                    checked = checked,
+                    onCheckedChange = { onToggle() },
+                    enabled = canToggleCompletion,
+                    modifier = Modifier.size(29.dp),
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = HabitColors.green,
+                        uncheckedColor = MaterialTheme.colorScheme.outlineVariant,
+                        checkmarkColor = Color.White
+                    )
                 )
-            )
+            }
         }
         if (onDelete != null) {
             Box {
