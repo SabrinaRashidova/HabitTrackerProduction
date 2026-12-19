@@ -23,7 +23,9 @@ import com.sabrina.habittrackerproduction.R
 @Composable
 internal fun AddHabitDialog(
     habit: Habit? = null,
+    hasDuplicateNameError: Boolean = false,
     onDismiss: () -> Unit,
+    onNameChanged: () -> Unit,
     onSave: (Habit) -> Unit
 ) {
     var name by remember(habit?.id) { mutableStateOf(habit?.name.orEmpty()) }
@@ -35,7 +37,22 @@ internal fun AddHabitDialog(
     AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(if (isEditing) R.string.edit_habit else R.string.create_habit), fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.habit_name)) }, placeholder = { Text(stringResource(R.string.habit_name_example)) }, singleLine = true)
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = {
+                        name = it
+                        onNameChanged()
+                    },
+                    label = { Text(stringResource(R.string.habit_name)) },
+                    placeholder = { Text(stringResource(R.string.habit_name_example)) },
+                    singleLine = true,
+                    isError = hasDuplicateNameError,
+                    supportingText = if (hasDuplicateNameError) {
+                        { Text(stringResource(R.string.duplicate_habit)) }
+                    } else {
+                        null
+                    }
+                )
                 OutlinedTextField(value = reminder, onValueChange = { reminder = it }, label = { Text(stringResource(R.string.daily_goal)) }, singleLine = true)
                 Text(stringResource(R.string.category), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = HabitColors.muted, letterSpacing = 1.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {

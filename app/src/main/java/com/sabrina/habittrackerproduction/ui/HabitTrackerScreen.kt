@@ -12,7 +12,6 @@ import com.sabrina.habittrackerproduction.ui.components.WeekPicker
 import com.sabrina.habittrackerproduction.ui.screens.InsightsScreen
 import com.sabrina.habittrackerproduction.ui.screens.ProfileScreen
 import com.sabrina.habittrackerproduction.ui.theme.HabitColors
-import com.sabrina.habittrackerproduction.ui.viewmodel.HabitTrackerEvent
 import com.sabrina.habittrackerproduction.ui.viewmodel.HabitTrackerViewModel
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,7 +22,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,27 +46,16 @@ internal fun HabitTrackerScreen(
 ) {
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val state by viewModel.uiState.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
     val habits = state.habits
-    val duplicateHabitMessage = stringResource(R.string.duplicate_habit)
     val selectedDate = state.selectedDate
     val canToggleCompletion = selectedDate == LocalDate.now()
     val scheduledHabits = habits.filter { it.isScheduledOn(selectedDate) }
     val completed = scheduledHabits.count { selectedDate.toString() in it.completions }
     val progress = if (scheduledHabits.isEmpty()) 0f else completed.toFloat() / scheduledHabits.size
 
-    androidx.compose.runtime.LaunchedEffect(viewModel) {
-        viewModel.events.collect { event ->
-            when (event) {
-                HabitTrackerEvent.ShowDuplicateHabitMessage -> snackbarHostState.showSnackbar(duplicateHabitMessage)
-            }
-        }
-    }
-
     Scaffold(
         containerColor = HabitColors.canvas,
-        bottomBar = { HabitNavigationBar(state.selectedTab, viewModel::selectTab) },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        bottomBar = { HabitNavigationBar(state.selectedTab, viewModel::selectTab) }
     ) { padding ->
         when (state.selectedTab) {
             0 -> TodayScreen(
@@ -100,7 +87,9 @@ internal fun HabitTrackerScreen(
     if (state.isAddHabitDialogVisible) {
         AddHabitDialog(
             habit = state.habitBeingEdited,
+            hasDuplicateNameError = state.hasDuplicateHabitName,
             onDismiss = viewModel::dismissAddHabitDialog,
+            onNameChanged = viewModel::clearDuplicateHabitNameError,
             onSave = viewModel::saveHabit
         )
     }

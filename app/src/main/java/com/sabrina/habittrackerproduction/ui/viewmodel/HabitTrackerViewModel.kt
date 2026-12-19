@@ -12,11 +12,7 @@ import com.sabrina.habittrackerproduction.domain.usecase.habit.UpdateHabit
 import com.sabrina.habittrackerproduction.domain.usecase.habit.UpdateHabitResult
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,7 +25,8 @@ data class HabitTrackerUiState @RequiresApi(Build.VERSION_CODES.O) constructor(
     val selectedDate: LocalDate = LocalDate.now(),
     val selectedTab: Int = 0,
     val isAddHabitDialogVisible: Boolean = false,
-    val habitBeingEdited: Habit? = null
+    val habitBeingEdited: Habit? = null,
+    val hasDuplicateHabitName: Boolean = false
 )
 
 /** Owns screen state and user actions; survives Activity recreation. */
@@ -45,9 +42,6 @@ class HabitTrackerViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(HabitTrackerUiState())
     @RequiresApi(Build.VERSION_CODES.O)
     val uiState: StateFlow<HabitTrackerUiState> = _uiState.asStateFlow()
-    private val eventsChannel = Channel<HabitTrackerEvent>(capacity = Channel.BUFFERED)
-    val events = eventsChannel.receiveAsFlow()
-
     @RequiresApi(Build.VERSION_CODES.O)
     fun activateUser(userId: String?) {
         val current = _uiState.value
@@ -64,14 +58,31 @@ class HabitTrackerViewModel @Inject constructor(
     fun selectTab(tab: Int) { _uiState.value = _uiState.value.copy(selectedTab = tab) }
     @RequiresApi(Build.VERSION_CODES.O)
     fun showAddHabitDialog() {
-        _uiState.value = _uiState.value.copy(isAddHabitDialogVisible = true, habitBeingEdited = null)
+        _uiState.value = _uiState.value.copy(
+            isAddHabitDialogVisible = true,
+            habitBeingEdited = null,
+            hasDuplicateHabitName = false
+        )
     }
     fun showEditHabitDialog(habit: Habit) {
-        _uiState.value = _uiState.value.copy(isAddHabitDialogVisible = true, habitBeingEdited = habit)
+        _uiState.value = _uiState.value.copy(
+            isAddHabitDialogVisible = true,
+            habitBeingEdited = habit,
+            hasDuplicateHabitName = false
+        )
     }
     @RequiresApi(Build.VERSION_CODES.O)
     fun dismissAddHabitDialog() {
-        _uiState.value = _uiState.value.copy(isAddHabitDialogVisible = false, habitBeingEdited = null)
+        _uiState.value = _uiState.value.copy(
+            isAddHabitDialogVisible = false,
+            habitBeingEdited = null,
+            hasDuplicateHabitName = false
+        )
+    }
+    fun clearDuplicateHabitNameError() {
+        if (_uiState.value.hasDuplicateHabitName) {
+            _uiState.value = _uiState.value.copy(hasDuplicateHabitName = false)
+        }
     }
     @RequiresApi(Build.VERSION_CODES.O)
     fun toggleCompletion(habitId: String) {
@@ -91,17 +102,14 @@ class HabitTrackerViewModel @Inject constructor(
         val current = _uiState.value
         when (val result = addHabit(current.userId, current.habits, habit)) {
             AddHabitResult.Duplicate -> {
-                _uiState.value = current.copy(
-                    isAddHabitDialogVisible = false,
-                    habitBeingEdited = null
-                )
-                viewModelScope.launch { eventsChannel.send(HabitTrackerEvent.ShowDuplicateHabitMessage) }
+                _uiState.value = current.copy(hasDuplicateHabitName = true)
             }
             is AddHabitResult.Added -> {
                 _uiState.value = current.copy(
                     habits = result.habits,
                     isAddHabitDialogVisible = false,
-                    habitBeingEdited = null
+                    habitBeingEdited = null,
+                    hasDuplicateHabitName = false
                 )
             }
         }
@@ -119,11 +127,12 @@ class HabitTrackerViewModel @Inject constructor(
                 _uiState.value = current.copy(
                     habits = result.habits,
                     isAddHabitDialogVisible = false,
-                    habitBeingEdited = null
+                    habitBeingEdited = null,
+                    hasDuplicateHabitName = false
                 )
             }
             UpdateHabitResult.Duplicate -> {
-                viewModelScope.launch { eventsChannel.send(HabitTrackerEvent.ShowDuplicateHabitMessage) }
+                _uiState.value = current.copy(hasDuplicateHabitName = true)
             }
             UpdateHabitResult.NotFound -> dismissAddHabitDialog()
         }
@@ -135,8 +144,4 @@ class HabitTrackerViewModel @Inject constructor(
         val updated = deleteHabit(current.userId, current.habits, habitId)
         _uiState.value = current.copy(habits = updated)
     }
-}
-
-sealed interface HabitTrackerEvent {
-    data object ShowDuplicateHabitMessage : HabitTrackerEvent
 }
