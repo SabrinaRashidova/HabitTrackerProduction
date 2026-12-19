@@ -8,4 +8,5 @@
     <string name="choose_language_to_continue">Elige un idioma para continuar.</string>
     <string name="check_ins_only_today">Los registros solo se pueden cambiar para hoy.</string>
     <string name="no_habits_scheduled">No hay hábitos programados para este día.</string>
+    <string name="week_range">%1$s – %2$s</string><string name="previous_week">Semana anterior</string><string name="next_week">Semana siguiente</string><string name="calendar">Calendario</string><string name="done">Listo</string>
 </resources>

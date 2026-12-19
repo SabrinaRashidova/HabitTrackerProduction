@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextDecoration
@@ -27,7 +29,6 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
-import java.util.UUID
 import androidx.compose.ui.res.stringResource
 import com.sabrina.habittrackerproduction.R
 
@@ -67,8 +68,45 @@ internal fun GreetingBlock(date: LocalDate, progress: Float, completed: Int, tot
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-internal fun WeekPicker(start: LocalDate, selected: LocalDate, onSelect: (LocalDate) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+internal fun WeekPicker(
+    start: LocalDate,
+    selected: LocalDate,
+    canMoveForward: Boolean,
+    onSelect: (LocalDate) -> Unit,
+    onPreviousWeek: () -> Unit,
+    onNextWeek: () -> Unit,
+    onOpenCalendar: () -> Unit,
+    onGoToToday: () -> Unit
+) {
+    val locale = Locale.getDefault()
+    val dateFormatter = remember(locale) { java.time.format.DateTimeFormatter.ofPattern("MMM d", locale) }
+    val previousWeekDescription = stringResource(R.string.previous_week)
+    val nextWeekDescription = stringResource(R.string.next_week)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.week_range, start.format(dateFormatter), start.plusDays(6).format(dateFormatter)),
+                modifier = Modifier.weight(1f),
+                color = HabitColors.muted,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            IconButton(onClick = onPreviousWeek) {
+                Text("‹", Modifier.semantics { contentDescription = previousWeekDescription }, color = HabitColors.green, fontSize = 25.sp)
+            }
+            IconButton(onClick = onNextWeek, enabled = canMoveForward) {
+                Text("›", Modifier.semantics { contentDescription = nextWeekDescription }, color = if (canMoveForward) HabitColors.green else HabitColors.muted, fontSize = 25.sp)
+            }
+            TextButton(onClick = onOpenCalendar, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Text(stringResource(R.string.calendar), color = HabitColors.green, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+            if (selected != LocalDate.now()) {
+                TextButton(onClick = onGoToToday, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                    Text(stringResource(R.string.today), color = HabitColors.green, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         (0..6).forEach { offset ->
             val date = start.plusDays(offset.toLong())
             val active = date == selected
@@ -78,6 +116,7 @@ internal fun WeekPicker(start: LocalDate, selected: LocalDate, onSelect: (LocalD
                 Text(date.dayOfMonth.toString(), fontSize = 14.sp, color = if (active) Color.White else HabitColors.ink, fontWeight = FontWeight.Bold)
                 Box(Modifier.size(4.dp).clip(CircleShape).background(if (date == LocalDate.now() && !active) HabitColors.gold else if (active) Color.White.copy(alpha = .8f) else Color.Transparent))
             }
+        }
         }
     }
 }

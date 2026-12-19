@@ -28,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneOffset
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.sabrina.habittrackerproduction.ui.settings.SettingsSheet
 import androidx.compose.ui.res.stringResource
@@ -148,6 +150,7 @@ private fun TodayScreen(
     onProfile: () -> Unit
 ) {
     val weekStart = LocalDate.now().with(java.time.DayOfWeek.MONDAY)
+    var showCalendar by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 28.dp),
@@ -155,7 +158,18 @@ private fun TodayScreen(
     ) {
         item { TopBar(onProfile) }
         item { GreetingBlock(selectedDate, progress, completed, habits.size) }
-        item { WeekPicker(weekStart, selectedDate, onDateSelected) }
+        item {
+            WeekPicker(
+                start = selectedDate.with(java.time.DayOfWeek.MONDAY),
+                selected = selectedDate,
+                canMoveForward = selectedDate.with(java.time.DayOfWeek.MONDAY).isBefore(weekStart),
+                onSelect = onDateSelected,
+                onPreviousWeek = { onDateSelected(selectedDate.minusWeeks(1)) },
+                onNextWeek = { onDateSelected(minOf(selectedDate.plusWeeks(1), LocalDate.now())) },
+                onOpenCalendar = { showCalendar = true },
+                onGoToToday = { onDateSelected(LocalDate.now()) }
+            )
+        }
         item { FocusCard() }
         item { HabitListHeader(selectedDate, onAddHabit) }
         if (habits.isEmpty()) {
@@ -172,6 +186,39 @@ private fun TodayScreen(
                 onToggle = { onHabitToggle(habit.id) },
                 onDelete = { onHabitDelete(habit.id) }
             )
+        }
+    }
+
+    if (showCalendar) {
+        val today = LocalDate.now()
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = selectedDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            yearRange = 1900..today.year,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                    Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate() <= LocalDate.now()
+
+                override fun isSelectableYear(year: Int): Boolean = year <= LocalDate.now().year
+            }
+        )
+        DatePickerDialog(
+            onDismissRequest = { showCalendar = false },
+            confirmButton = {
+                TextButton(
+                    enabled = datePickerState.selectedDateMillis != null,
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            onDateSelected(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
+                        }
+                        showCalendar = false
+                    }
+                ) { Text(stringResource(R.string.done)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCalendar = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        ) {
+            DatePicker(state = datePickerState, showModeToggle = false)
         }
     }
 }
