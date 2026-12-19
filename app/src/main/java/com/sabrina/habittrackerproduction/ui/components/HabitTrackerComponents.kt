@@ -55,7 +55,12 @@ internal fun GreetingBlock(date: LocalDate, progress: Float, completed: Int, tot
             Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
                 Box(Modifier.fillMaxWidth(animated).fillMaxHeight().clip(CircleShape).background(HabitColors.gold))
             }
-            Text("$completed/$total", color = HabitColors.green, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(
+                text = if (total == 0) "—" else "$completed/$total",
+                color = HabitColors.green,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }

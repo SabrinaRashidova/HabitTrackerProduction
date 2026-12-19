@@ -50,8 +50,9 @@ internal fun HabitTrackerScreen(
     val duplicateHabitMessage = stringResource(R.string.duplicate_habit)
     val selectedDate = state.selectedDate
     val canToggleCompletion = selectedDate == LocalDate.now()
-    val completed = habits.count { selectedDate.toString() in it.completions }
-    val progress = if (habits.isEmpty()) 0f else completed.toFloat() / habits.size
+    val scheduledHabits = habits.filter { selectedDate.dayOfWeek.value in it.days }
+    val completed = scheduledHabits.count { selectedDate.toString() in it.completions }
+    val progress = if (scheduledHabits.isEmpty()) 0f else completed.toFloat() / scheduledHabits.size
 
     androidx.compose.runtime.LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -68,7 +69,8 @@ internal fun HabitTrackerScreen(
     ) { padding ->
         when (state.selectedTab) {
             0 -> TodayScreen(
-                habits = habits,
+                habits = scheduledHabits,
+                hasHabitsInAccount = habits.isNotEmpty(),
                 selectedDate = selectedDate,
                 canToggleCompletion = canToggleCompletion,
                 completed = completed,
@@ -133,6 +135,7 @@ private fun HabitNavigationBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
 @Composable
 private fun TodayScreen(
     habits: List<Habit>,
+    hasHabitsInAccount: Boolean,
     selectedDate: LocalDate,
     canToggleCompletion: Boolean,
     completed: Int,
@@ -155,7 +158,12 @@ private fun TodayScreen(
         item { WeekPicker(weekStart, selectedDate, onDateSelected) }
         item { FocusCard() }
         item { HabitListHeader(selectedDate, onAddHabit) }
-        if (habits.isEmpty()) item { EmptyState(onAddHabit) }
+        if (habits.isEmpty()) {
+            item {
+                if (hasHabitsInAccount) NoHabitsScheduledState()
+                else EmptyState(onAddHabit)
+            }
+        }
         items(habits, key = Habit::id) { habit ->
             HabitCard(
                 habit = habit,
@@ -165,6 +173,22 @@ private fun TodayScreen(
                 onDelete = { onHabitDelete(habit.id) }
             )
         }
+    }
+}
+
+@Composable
+private fun NoHabitsScheduledState() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = HabitColors.paleGreen
+    ) {
+        Text(
+            text = stringResource(R.string.no_habits_scheduled),
+            modifier = Modifier.padding(20.dp),
+            color = HabitColors.ink,
+            fontSize = 14.sp
+        )
     }
 }
 

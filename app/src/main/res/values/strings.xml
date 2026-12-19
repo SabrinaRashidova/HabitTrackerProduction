@@ -83,4 +83,5 @@
     <string name="unknown_auth_error">We couldn’t complete sign-in. Please try again.</string>
     <string name="choose_language_to_continue">Choose a language to continue.</string>
     <string name="check_ins_only_today">Check-ins can only be changed for today.</string>
+    <string name="no_habits_scheduled">No habits are scheduled for this day.</string>
 </resources>
