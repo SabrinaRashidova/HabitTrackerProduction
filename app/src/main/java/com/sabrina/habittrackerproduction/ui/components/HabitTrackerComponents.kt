@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -48,9 +49,13 @@ internal fun TopBar(onProfile: () -> Unit) {
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 internal fun GreetingBlock(date: LocalDate, progress: Float, completed: Int, total: Int) {
+    val appLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     val animated by animateFloatAsState(progress, label = "daily-progress")
     Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text(date.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault())).uppercase(), color = HabitColors.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+        val dateFormatter = remember(appLocale) {
+            java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d", appLocale)
+        }
+        Text(date.format(dateFormatter).uppercase(appLocale), color = HabitColors.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
         Text(stringResource(if (date == LocalDate.now()) R.string.make_today_count else R.string.show_up_for_yourself), color = HabitColors.ink, fontSize = 35.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.2).sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.weight(1f).height(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
@@ -78,8 +83,8 @@ internal fun WeekPicker(
     onOpenCalendar: () -> Unit,
     onGoToToday: () -> Unit
 ) {
-    val locale = Locale.getDefault()
-    val dateFormatter = remember(locale) { java.time.format.DateTimeFormatter.ofPattern("MMM d", locale) }
+    val appLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val dateFormatter = remember(appLocale) { java.time.format.DateTimeFormatter.ofPattern("MMM d", appLocale) }
     val previousWeekDescription = stringResource(R.string.previous_week)
     val nextWeekDescription = stringResource(R.string.next_week)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -112,7 +117,7 @@ internal fun WeekPicker(
             val active = date == selected
             Column(Modifier.width(42.dp).clip(RoundedCornerShape(18.dp)).background(if (active) HabitColors.green else Color.Transparent)
                 .clickable { onSelect(date) }.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(1), fontSize = 11.sp, color = if (active) Color.White.copy(alpha = .75f) else HabitColors.muted, fontWeight = FontWeight.Medium)
+                Text(date.dayOfWeek.getDisplayName(TextStyle.SHORT, appLocale), fontSize = 11.sp, color = if (active) Color.White.copy(alpha = .75f) else HabitColors.muted, fontWeight = FontWeight.Medium, maxLines = 1)
                 Text(date.dayOfMonth.toString(), fontSize = 14.sp, color = if (active) Color.White else HabitColors.ink, fontWeight = FontWeight.Bold)
                 Box(Modifier.size(4.dp).clip(CircleShape).background(if (date == LocalDate.now() && !active) HabitColors.gold else if (active) Color.White.copy(alpha = .8f) else Color.Transparent))
             }
@@ -169,7 +174,7 @@ internal fun HabitCard(
         ) { Text(habit.emoji, fontSize = 23.sp) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                habit.name,
+                habit.localizedDisplayName(),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = if (checked) HabitColors.muted else HabitColors.ink,
@@ -276,6 +281,15 @@ private fun String.localizedCategory(): Int = when (uppercase(Locale.ROOT)) {
     "FITNESS" -> R.string.category_fitness
     "MINDFULNESS" -> R.string.category_mindfulness
     else -> R.string.category
+}
+
+@Composable
+internal fun Habit.localizedDisplayName(): String = when {
+    id == "water" && name == "Drink water" -> stringResource(R.string.starter_habit_water)
+    id == "reading" && name == "Read 20 pages" -> stringResource(R.string.starter_habit_reading)
+    id == "move" && name == "Move your body" -> stringResource(R.string.starter_habit_movement)
+    id == "journal" && name == "Evening journal" -> stringResource(R.string.starter_habit_journal)
+    else -> name
 }
 
 @Composable

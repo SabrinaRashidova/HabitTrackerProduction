@@ -13,4 +13,8 @@
     <string name="delete_habit_confirmation_message">L’habitude et son historique de validations seront supprimés définitivement.</string>
     <string name="edit_habit">Modifier l’habitude</string>
     <string name="update_habit">Enregistrer les modifications</string>
+    <string name="starter_habit_water">Boire de l’eau</string>
+    <string name="starter_habit_reading">Lire 20 pages</string>
+    <string name="starter_habit_movement">Bouger</string>
+    <string name="starter_habit_journal">Journal du soir</string>
 </resources>

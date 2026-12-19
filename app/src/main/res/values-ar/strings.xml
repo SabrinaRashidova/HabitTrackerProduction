@@ -13,4 +13,8 @@
     <string name="delete_habit_confirmation_message">سيتم حذف العادة وسجل إنجازاتها نهائياً.</string>
     <string name="edit_habit">تعديل العادة</string>
     <string name="update_habit">حفظ التغييرات</string>
+    <string name="starter_habit_water">اشرب الماء</string>
+    <string name="starter_habit_reading">اقرأ 20 صفحة</string>
+    <string name="starter_habit_movement">حرّك جسمك</string>
+    <string name="starter_habit_journal">مذكرات المساء</string>
 </resources>

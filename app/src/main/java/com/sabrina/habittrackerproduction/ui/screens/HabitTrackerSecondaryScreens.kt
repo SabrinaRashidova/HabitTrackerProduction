@@ -19,10 +19,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.TextStyle
+import java.text.NumberFormat
 import java.util.Locale
 import androidx.compose.ui.res.stringResource
 import com.sabrina.habittrackerproduction.R
@@ -30,6 +32,8 @@ import com.sabrina.habittrackerproduction.R
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) {
+    val appLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val numberFormatter = remember(appLocale) { NumberFormat.getIntegerInstance(appLocale) }
     var period by remember { mutableStateOf("Week") }
     val completed = habits.sumOf { it.completions.size }
     val best = habits.maxByOrNull { it.completions.size }
@@ -87,13 +91,15 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
                     maxValue = buckets.maxOfOrNull { dates ->
                         habits.sumOf { habit -> dates.count { habit.isScheduledOn(it) } }
                     }?.coerceAtLeast(1) ?: 1
-                    monthBucketLabels = buckets.map { dates -> "${dates.first().dayOfMonth}–${dates.last().dayOfMonth}" }
+                    monthBucketLabels = buckets.map { dates ->
+                        "${numberFormatter.format(dates.first().dayOfMonth)}–${numberFormatter.format(dates.last().dayOfMonth)}"
+                    }
                 }
                 Row(Modifier.fillMaxWidth().height(126.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                     values.forEachIndexed { index, value ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Box(Modifier.width(25.dp).height((15 + 75f * value / maxValue).dp).clip(RoundedCornerShape(8.dp)).background(if (index == values.lastIndex) HabitColors.gold else HabitColors.paleGold))
-                            val label = if (period == "Week") today.minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(1) else monthBucketLabels[index]
+                            val label = if (period == "Week") today.minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(TextStyle.SHORT, appLocale).take(1) else monthBucketLabels[index]
                             Text(label, fontSize = 10.sp, color = HabitColors.muted)
                         }
                     }

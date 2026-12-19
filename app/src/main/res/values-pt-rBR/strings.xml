@@ -13,4 +13,8 @@
     <string name="delete_habit_confirmation_message">O hábito e seu histórico de registros serão removidos permanentemente.</string>
     <string name="edit_habit">Editar hábito</string>
     <string name="update_habit">Salvar alterações</string>
+    <string name="starter_habit_water">Beber água</string>
+    <string name="starter_habit_reading">Ler 20 páginas</string>
+    <string name="starter_habit_movement">Movimentar o corpo</string>
+    <string name="starter_habit_journal">Diário da noite</string>
 </resources>

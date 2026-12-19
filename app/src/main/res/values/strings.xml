@@ -89,4 +89,8 @@
     <string name="delete_habit_confirmation_message">This permanently removes the habit and its check-in history.</string>
     <string name="edit_habit">Edit habit</string>
     <string name="update_habit">Save changes</string>
+    <string name="starter_habit_water">Drink water</string>
+    <string name="starter_habit_reading">Read 20 pages</string>
+    <string name="starter_habit_movement">Move your body</string>
+    <string name="starter_habit_journal">Evening journal</string>
 </resources>
