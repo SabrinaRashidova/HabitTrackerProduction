@@ -9,4 +9,6 @@
     <string name="check_ins_only_today">चेक-इन केवल आज के लिए बदले जा सकते हैं।</string>
     <string name="no_habits_scheduled">इस दिन के लिए कोई आदत निर्धारित नहीं है।</string>
     <string name="week_range">%1$s – %2$s</string><string name="previous_week">पिछला सप्ताह</string><string name="next_week">अगला सप्ताह</string><string name="calendar">कैलेंडर</string><string name="done">पूरा हुआ</string>
+    <string name="delete_habit_confirmation_title">यह आदत हटाएँ?</string>
+    <string name="delete_habit_confirmation_message">यह आदत और इसका चेक-इन इतिहास हमेशा के लिए हट जाएगा।</string>
 </resources>

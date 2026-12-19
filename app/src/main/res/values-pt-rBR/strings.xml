@@ -9,4 +9,6 @@
     <string name="check_ins_only_today">Os registros só podem ser alterados para hoje.</string>
     <string name="no_habits_scheduled">Nenhum hábito está programado para este dia.</string>
     <string name="week_range">%1$s – %2$s</string><string name="previous_week">Semana anterior</string><string name="next_week">Próxima semana</string><string name="calendar">Calendário</string><string name="done">Concluído</string>
+    <string name="delete_habit_confirmation_title">Excluir este hábito?</string>
+    <string name="delete_habit_confirmation_message">O hábito e seu histórico de registros serão removidos permanentemente.</string>
 </resources>

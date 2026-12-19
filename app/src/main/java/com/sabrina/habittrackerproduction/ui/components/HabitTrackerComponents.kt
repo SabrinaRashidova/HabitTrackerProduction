@@ -146,6 +146,7 @@ internal fun HabitCard(
         label = "habit-card-color"
     )
     var menuExpanded by remember(habit.id) { mutableStateOf(false) }
+    var confirmDelete by remember(habit.id) { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().scale(scale).animateContentSize().clip(RoundedCornerShape(22.dp))
             .background(cardColor)
@@ -224,12 +225,35 @@ internal fun HabitCard(
                         text = { Text(stringResource(R.string.delete_habit), color = MaterialTheme.colorScheme.error) },
                         onClick = {
                             menuExpanded = false
-                            onDelete()
+                            confirmDelete = true
                         }
                     )
                 }
             }
         }
+    }
+
+    if (confirmDelete && onDelete != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.delete_habit_confirmation_title)) },
+            text = { Text(stringResource(R.string.delete_habit_confirmation_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDelete = false
+                        onDelete()
+                    }
+                ) {
+                    Text(stringResource(R.string.delete_habit), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
     }
 }
 

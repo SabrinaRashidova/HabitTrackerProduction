@@ -9,4 +9,6 @@
     <string name="check_ins_only_today">Les validations ne peuvent être modifiées que pour aujourd’hui.</string>
     <string name="no_habits_scheduled">Aucune habitude n’est prévue pour ce jour.</string>
     <string name="week_range">%1$s – %2$s</string><string name="previous_week">Semaine précédente</string><string name="next_week">Semaine suivante</string><string name="calendar">Calendrier</string><string name="done">Terminé</string>
+    <string name="delete_habit_confirmation_title">Supprimer cette habitude ?</string>
+    <string name="delete_habit_confirmation_message">L’habitude et son historique de validations seront supprimés définitivement.</string>
 </resources>

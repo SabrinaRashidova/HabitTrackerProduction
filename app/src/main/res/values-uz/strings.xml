@@ -85,4 +85,6 @@
     <string name="check_ins_only_today">Belgilashlarni faqat bugun o‘zgartirish mumkin.</string>
     <string name="no_habits_scheduled">Bu kun uchun odatlar belgilanmagan.</string>
     <string name="week_range">%1$s – %2$s</string><string name="previous_week">Oldingi hafta</string><string name="next_week">Keyingi hafta</string><string name="calendar">Taqvim</string><string name="done">Tayyor</string>
+    <string name="delete_habit_confirmation_title">Bu odat o‘chirilsinmi?</string>
+    <string name="delete_habit_confirmation_message">Odat va uning bajarilgan belgilari butunlay o‘chiriladi.</string>
 </resources>

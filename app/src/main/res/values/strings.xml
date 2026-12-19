@@ -85,4 +85,6 @@
     <string name="check_ins_only_today">Check-ins can only be changed for today.</string>
     <string name="no_habits_scheduled">No habits are scheduled for this day.</string>
     <string name="week_range">%1$s – %2$s</string><string name="previous_week">Previous week</string><string name="next_week">Next week</string><string name="calendar">Calendar</string><string name="done">Done</string>
+    <string name="delete_habit_confirmation_title">Delete this habit?</string>
+    <string name="delete_habit_confirmation_message">This permanently removes the habit and its check-in history.</string>
 </resources>
