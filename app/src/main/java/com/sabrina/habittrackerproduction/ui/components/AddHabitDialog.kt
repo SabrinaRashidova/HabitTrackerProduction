@@ -20,13 +20,18 @@ import androidx.compose.ui.res.stringResource
 import com.sabrina.habittrackerproduction.R
 
 @Composable
-internal fun AddHabitDialog(onDismiss: () -> Unit, onCreate: (Habit) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var reminder by remember { mutableStateOf("15 min") }
-    var selectedDays by remember { mutableStateOf(setOf(1, 2, 3, 4, 5, 6, 7)) }
-    var category by remember { mutableStateOf("WELLNESS") }
+internal fun AddHabitDialog(
+    habit: Habit? = null,
+    onDismiss: () -> Unit,
+    onSave: (Habit) -> Unit
+) {
+    var name by remember(habit?.id) { mutableStateOf(habit?.name.orEmpty()) }
+    var reminder by remember(habit?.id) { mutableStateOf(habit?.reminder ?: "15 min") }
+    var selectedDays by remember(habit?.id) { mutableStateOf(habit?.days ?: setOf(1, 2, 3, 4, 5, 6, 7)) }
+    var category by remember(habit?.id) { mutableStateOf(habit?.category ?: "WELLNESS") }
+    val isEditing = habit != null
     val categories = listOf("WELLNESS", "LEARNING", "FITNESS", "MINDFULNESS")
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.create_habit), fontWeight = FontWeight.Bold) },
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(if (isEditing) R.string.edit_habit else R.string.create_habit), fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.habit_name)) }, placeholder = { Text(stringResource(R.string.habit_name_example)) }, singleLine = true)
@@ -50,8 +55,16 @@ internal fun AddHabitDialog(onDismiss: () -> Unit, onCreate: (Habit) -> Unit) {
             }
         }, confirmButton = { Button(onClick = {
             val cleanName = name.trim()
-            if (cleanName.isNotEmpty()) onCreate(Habit(UUID.randomUUID().toString(), cleanName, category, "✨", 0xFF7DA879, reminder.trim().ifEmpty { "Daily" }, selectedDays))
-        }, enabled = name.trim().isNotEmpty(), colors = ButtonDefaults.buttonColors(containerColor = HabitColors.green)) { Text(stringResource(R.string.create_habit_action)) } },
+            if (cleanName.isNotEmpty()) {
+                val savedHabit = habit?.copy(
+                    name = cleanName,
+                    category = category,
+                    reminder = reminder.trim().ifEmpty { "Daily" },
+                    days = selectedDays
+                ) ?: Habit(UUID.randomUUID().toString(), cleanName, category, "✨", 0xFF7DA879, reminder.trim().ifEmpty { "Daily" }, selectedDays)
+                onSave(savedHabit)
+            }
+        }, enabled = name.trim().isNotEmpty(), colors = ButtonDefaults.buttonColors(containerColor = HabitColors.green)) { Text(stringResource(if (isEditing) R.string.update_habit else R.string.create_habit_action)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = HabitColors.muted) } },
         containerColor = MaterialTheme.colorScheme.surface)
 }

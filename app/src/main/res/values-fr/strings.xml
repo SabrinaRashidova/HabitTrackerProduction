@@ -11,4 +11,6 @@
     <string name="week_range">%1$s – %2$s</string><string name="previous_week">Semaine précédente</string><string name="next_week">Semaine suivante</string><string name="calendar">Calendrier</string><string name="done">Terminé</string>
     <string name="delete_habit_confirmation_title">Supprimer cette habitude ?</string>
     <string name="delete_habit_confirmation_message">L’habitude et son historique de validations seront supprimés définitivement.</string>
+    <string name="edit_habit">Modifier l’habitude</string>
+    <string name="update_habit">Enregistrer les modifications</string>
 </resources>

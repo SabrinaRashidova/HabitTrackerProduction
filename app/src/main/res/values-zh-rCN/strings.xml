@@ -11,4 +11,6 @@
     <string name="week_range">%1$s – %2$s</string><string name="previous_week">上一周</string><string name="next_week">下一周</string><string name="calendar">日历</string><string name="done">完成</string>
     <string name="delete_habit_confirmation_title">要删除此习惯吗？</string>
     <string name="delete_habit_confirmation_message">此习惯及其打卡记录将被永久删除。</string>
+    <string name="edit_habit">编辑习惯</string>
+    <string name="update_habit">保存更改</string>
 </resources>

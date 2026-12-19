@@ -11,4 +11,6 @@
     <string name="week_range">%1$s – %2$s</string><string name="previous_week">पिछला सप्ताह</string><string name="next_week">अगला सप्ताह</string><string name="calendar">कैलेंडर</string><string name="done">पूरा हुआ</string>
     <string name="delete_habit_confirmation_title">यह आदत हटाएँ?</string>
     <string name="delete_habit_confirmation_message">यह आदत और इसका चेक-इन इतिहास हमेशा के लिए हट जाएगा।</string>
+    <string name="edit_habit">आदत संपादित करें</string>
+    <string name="update_habit">बदलाव सहेजें</string>
 </resources>

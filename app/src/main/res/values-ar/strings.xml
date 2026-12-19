@@ -11,4 +11,6 @@
     <string name="week_range">%1$s – %2$s</string><string name="previous_week">الأسبوع السابق</string><string name="next_week">الأسبوع التالي</string><string name="calendar">التقويم</string><string name="done">تم</string>
     <string name="delete_habit_confirmation_title">هل تريد حذف هذه العادة؟</string>
     <string name="delete_habit_confirmation_message">سيتم حذف العادة وسجل إنجازاتها نهائياً.</string>
+    <string name="edit_habit">تعديل العادة</string>
+    <string name="update_habit">حفظ التغييرات</string>
 </resources>

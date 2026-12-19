@@ -11,4 +11,6 @@
     <string name="week_range">%1$s – %2$s</string><string name="previous_week">Предыдущая неделя</string><string name="next_week">Следующая неделя</string><string name="calendar">Календарь</string><string name="done">Готово</string>
     <string name="delete_habit_confirmation_title">Удалить эту привычку?</string>
     <string name="delete_habit_confirmation_message">Привычка и история её отметок будут удалены без возможности восстановления.</string>
+    <string name="edit_habit">Изменить привычку</string>
+    <string name="update_habit">Сохранить изменения</string>
 </resources>

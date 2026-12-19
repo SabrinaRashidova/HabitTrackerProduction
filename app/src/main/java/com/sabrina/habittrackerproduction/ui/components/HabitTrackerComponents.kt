@@ -138,7 +138,8 @@ internal fun HabitCard(
     checked: Boolean,
     canToggleCompletion: Boolean = true,
     onToggle: (() -> Unit)?,
-    onDelete: (() -> Unit)? = null
+    onDelete: (() -> Unit)? = null,
+    onEdit: (() -> Unit)? = null
 ) {
     val scale by animateFloatAsState(if (checked) 1.015f else 1f, label = "habit-check")
     val cardColor by animateColorAsState(
@@ -211,7 +212,7 @@ internal fun HabitCard(
                 )
             }
         }
-        if (onDelete != null) {
+        if (onDelete != null || onEdit != null) {
             Box {
                 TextButton(
                     onClick = { menuExpanded = true },
@@ -221,6 +222,16 @@ internal fun HabitCard(
                     Text("⋮", fontSize = 20.sp, color = HabitColors.muted)
                 }
                 DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    if (onEdit != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.edit_habit)) },
+                            onClick = {
+                                menuExpanded = false
+                                onEdit()
+                            }
+                        )
+                    }
+                    if (onDelete != null) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.delete_habit), color = MaterialTheme.colorScheme.error) },
                         onClick = {
@@ -228,6 +239,7 @@ internal fun HabitCard(
                             confirmDelete = true
                         }
                     )
+                    }
                 }
             }
         }

@@ -11,4 +11,6 @@
     <string name="week_range">%1$s – %2$s</string><string name="previous_week">Semana anterior</string><string name="next_week">Próxima semana</string><string name="calendar">Calendário</string><string name="done">Concluído</string>
     <string name="delete_habit_confirmation_title">Excluir este hábito?</string>
     <string name="delete_habit_confirmation_message">O hábito e seu histórico de registros serão removidos permanentemente.</string>
+    <string name="edit_habit">Editar hábito</string>
+    <string name="update_habit">Salvar alterações</string>
 </resources>

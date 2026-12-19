@@ -81,6 +81,7 @@ internal fun HabitTrackerScreen(
                 onDateSelected = viewModel::selectDate,
                 onHabitToggle = viewModel::toggleCompletion,
                 onHabitDelete = viewModel::deleteHabit,
+                onHabitEdit = viewModel::showEditHabitDialog,
                 onAddHabit = viewModel::showAddHabitDialog,
                 onProfile = { viewModel.selectTab(2) }
             )
@@ -97,8 +98,9 @@ internal fun HabitTrackerScreen(
 
     if (state.isAddHabitDialogVisible) {
         AddHabitDialog(
+            habit = state.habitBeingEdited,
             onDismiss = viewModel::dismissAddHabitDialog,
-            onCreate = viewModel::addHabit
+            onSave = viewModel::saveHabit
         )
     }
 
@@ -146,6 +148,7 @@ private fun TodayScreen(
     onDateSelected: (LocalDate) -> Unit,
     onHabitToggle: (String) -> Unit,
     onHabitDelete: (String) -> Unit,
+    onHabitEdit: (Habit) -> Unit,
     onAddHabit: () -> Unit,
     onProfile: () -> Unit
 ) {
@@ -184,7 +187,8 @@ private fun TodayScreen(
                 checked = selectedDate.toString() in habit.completions,
                 canToggleCompletion = canToggleCompletion,
                 onToggle = { onHabitToggle(habit.id) },
-                onDelete = { onHabitDelete(habit.id) }
+                onDelete = { onHabitDelete(habit.id) },
+                onEdit = { onHabitEdit(habit) }
             )
         }
     }
