@@ -1,6 +1,7 @@
 package com.sabrina.habittrackerproduction.ui
 
 import com.sabrina.habittrackerproduction.domain.model.Habit
+import com.sabrina.habittrackerproduction.domain.model.isScheduledOn
 import com.sabrina.habittrackerproduction.ui.components.AddHabitDialog
 import com.sabrina.habittrackerproduction.ui.components.EmptyState
 import com.sabrina.habittrackerproduction.ui.components.FocusCard
@@ -52,7 +53,7 @@ internal fun HabitTrackerScreen(
     val duplicateHabitMessage = stringResource(R.string.duplicate_habit)
     val selectedDate = state.selectedDate
     val canToggleCompletion = selectedDate == LocalDate.now()
-    val scheduledHabits = habits.filter { selectedDate.dayOfWeek.value in it.days }
+    val scheduledHabits = habits.filter { it.isScheduledOn(selectedDate) }
     val completed = scheduledHabits.count { selectedDate.toString() in it.completions }
     val progress = if (scheduledHabits.isEmpty()) 0f else completed.toFloat() / scheduledHabits.size
 

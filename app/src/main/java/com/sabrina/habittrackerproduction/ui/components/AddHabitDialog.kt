@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.UUID
+import java.time.LocalDate
 import androidx.compose.ui.res.stringResource
 import com.sabrina.habittrackerproduction.R
 
@@ -61,7 +62,16 @@ internal fun AddHabitDialog(
                     category = category,
                     reminder = reminder.trim().ifEmpty { "Daily" },
                     days = selectedDays
-                ) ?: Habit(UUID.randomUUID().toString(), cleanName, category, "✨", 0xFF7DA879, reminder.trim().ifEmpty { "Daily" }, selectedDays)
+                ) ?: Habit(
+                    id = UUID.randomUUID().toString(),
+                    name = cleanName,
+                    category = category,
+                    emoji = "✨",
+                    color = 0xFF7DA879,
+                    reminder = reminder.trim().ifEmpty { "Daily" },
+                    days = selectedDays,
+                    startDate = LocalDate.now()
+                )
                 onSave(savedHabit)
             }
         }, enabled = name.trim().isNotEmpty(), colors = ButtonDefaults.buttonColors(containerColor = HabitColors.green)) { Text(stringResource(if (isEditing) R.string.update_habit else R.string.create_habit_action)) } },

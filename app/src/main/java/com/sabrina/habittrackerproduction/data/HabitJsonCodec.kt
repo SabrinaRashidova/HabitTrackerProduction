@@ -1,6 +1,7 @@
 package com.sabrina.habittrackerproduction.data
 
 import com.sabrina.habittrackerproduction.domain.model.Habit
+import java.time.LocalDate
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -17,6 +18,7 @@ internal object HabitJsonCodec {
                 put("reminder", habit.reminder)
                 put("days", JSONArray(habit.days.sorted()))
                 put("completions", JSONArray(habit.completions.sorted()))
+                put("startDate", habit.startDate.toString())
             })
         }
     }.toString()
@@ -33,7 +35,8 @@ internal object HabitJsonCodec {
             }
             Habit(
                 item.getString("id"), item.getString("name"), item.getString("category"),
-                item.getString("emoji"), item.getLong("color"), item.getString("reminder"), days, completions
+                item.getString("emoji"), item.getLong("color"), item.getString("reminder"), days, completions,
+                if (item.has("startDate")) LocalDate.parse(item.getString("startDate")) else LocalDate.MIN
             )
         }
     }

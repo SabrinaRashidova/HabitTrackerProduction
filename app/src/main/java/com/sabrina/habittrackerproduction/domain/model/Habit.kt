@@ -1,5 +1,6 @@
 package com.sabrina.habittrackerproduction.domain.model
 
+import java.time.LocalDate
 
 data class Habit(
     val id: String,
@@ -9,8 +10,13 @@ data class Habit(
     val color: Long,
     val reminder: String,
     val days: Set<Int>,
-    val completions: Set<String> = emptySet()
+    val completions: Set<String> = emptySet(),
+    /** Legacy habits default to the earliest representable date; new habits set this explicitly. */
+    val startDate: LocalDate = LocalDate.MIN
 )
+
+fun Habit.isScheduledOn(date: LocalDate): Boolean =
+    !date.isBefore(startDate) && date.dayOfWeek.value in days
 
 val starterHabits = listOf(
     Habit("water", "Drink water", "WELLNESS", "💧", 0xFF6487F5, "8 glasses", setOf(1, 2, 3, 4, 5, 6, 7)),

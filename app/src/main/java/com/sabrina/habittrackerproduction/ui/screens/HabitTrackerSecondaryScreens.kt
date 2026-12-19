@@ -3,6 +3,7 @@ package com.sabrina.habittrackerproduction.ui.screens
 import android.os.Build
 import androidx.annotation.RequiresApi
 import com.sabrina.habittrackerproduction.domain.model.Habit
+import com.sabrina.habittrackerproduction.domain.model.isScheduledOn
 import com.sabrina.habittrackerproduction.ui.theme.HabitColors
 import com.sabrina.habittrackerproduction.ui.components.HabitCard
 import androidx.compose.foundation.background
@@ -60,10 +61,13 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
                     values = (6 downTo 0).map { offset ->
                         val date = today.minusDays(offset.toLong())
                         habits.sumOf { habit ->
-                            if (date.dayOfWeek.value in habit.days) habit.completions.count { it == date.toString() } else 0
+                            if (habit.isScheduledOn(date)) habit.completions.count { it == date.toString() } else 0
                         }
                     }
-                    maxValue = habits.size.coerceAtLeast(1)
+                    maxValue = (6 downTo 0).maxOfOrNull { offset ->
+                        val date = today.minusDays(offset.toLong())
+                        habits.count { it.isScheduledOn(date) }
+                    }?.coerceAtLeast(1) ?: 1
                     monthBucketLabels = emptyList()
                 } else {
                     val monthStart = today.withDayOfMonth(1)
@@ -76,12 +80,12 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
                     values = buckets.map { dates ->
                         habits.sumOf { habit ->
                             dates.sumOf { date ->
-                                if (date.dayOfWeek.value in habit.days) habit.completions.count { it == date.toString() } else 0
+                                if (habit.isScheduledOn(date)) habit.completions.count { it == date.toString() } else 0
                             }
                         }
                     }
                     maxValue = buckets.maxOfOrNull { dates ->
-                        habits.sumOf { habit -> dates.count { it.dayOfWeek.value in habit.days } }
+                        habits.sumOf { habit -> dates.count { habit.isScheduledOn(it) } }
                     }?.coerceAtLeast(1) ?: 1
                     monthBucketLabels = buckets.map { dates -> "${dates.first().dayOfMonth}–${dates.last().dayOfMonth}" }
                 }
