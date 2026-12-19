@@ -52,22 +52,44 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
                         }
                     }
                 }
-                val values = if (period == "Week") {
-                    (6 downTo 0).map { offset -> habits.sumOf { habit -> habit.completions.count { it == LocalDate.now().minusDays(offset.toLong()).toString() } } }
-                } else {
-                    (3 downTo 0).map { week ->
-                        (0..6).sumOf { day ->
-                            val checkDate = LocalDate.now().minusWeeks(week.toLong()).minusDays(day.toLong()).toString()
-                            habits.sumOf { habit -> habit.completions.count { it == checkDate } }
+                val today = LocalDate.now()
+                val values: List<Int>
+                val maxValue: Int
+                val monthBucketLabels: List<String>
+                if (period == "Week") {
+                    values = (6 downTo 0).map { offset ->
+                        val date = today.minusDays(offset.toLong())
+                        habits.sumOf { habit ->
+                            if (date.dayOfWeek.value in habit.days) habit.completions.count { it == date.toString() } else 0
                         }
                     }
+                    maxValue = habits.size.coerceAtLeast(1)
+                    monthBucketLabels = emptyList()
+                } else {
+                    val monthStart = today.withDayOfMonth(1)
+                    val bucketCount = (today.dayOfMonth + 6) / 7
+                    val buckets = (0 until bucketCount).map { index ->
+                        val start = monthStart.plusDays((index * 7).toLong())
+                        val end = minOf(start.plusDays(6), today)
+                        generateSequence(start) { it.plusDays(1) }.takeWhile { !it.isAfter(end) }.toList()
+                    }
+                    values = buckets.map { dates ->
+                        habits.sumOf { habit ->
+                            dates.sumOf { date ->
+                                if (date.dayOfWeek.value in habit.days) habit.completions.count { it == date.toString() } else 0
+                            }
+                        }
+                    }
+                    maxValue = buckets.maxOfOrNull { dates ->
+                        habits.sumOf { habit -> dates.count { it.dayOfWeek.value in habit.days } }
+                    }?.coerceAtLeast(1) ?: 1
+                    monthBucketLabels = buckets.map { dates -> "${dates.first().dayOfMonth}–${dates.last().dayOfMonth}" }
                 }
-                val maxValue = (habits.size * if (period == "Week") 1 else 7).coerceAtLeast(1)
                 Row(Modifier.fillMaxWidth().height(126.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                     values.forEachIndexed { index, value ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.width(25.dp).height((15 + 75f * value / maxValue).dp).clip(RoundedCornerShape(8.dp)).background(if (index == 6) HabitColors.gold else HabitColors.paleGold))
-                            val label = if (period == "Week") LocalDate.now().minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(1) else "W${index + 1}"
+                            Box(Modifier.width(25.dp).height((15 + 75f * value / maxValue).dp).clip(RoundedCornerShape(8.dp)).background(if (index == values.lastIndex) HabitColors.gold else HabitColors.paleGold))
+                            val label = if (period == "Week") today.minusDays((6 - index).toLong()).dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(1) else monthBucketLabels[index]
                             Text(label, fontSize = 10.sp, color = HabitColors.muted)
                         }
                     }
