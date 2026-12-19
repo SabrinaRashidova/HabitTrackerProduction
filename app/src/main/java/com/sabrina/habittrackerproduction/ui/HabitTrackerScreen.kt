@@ -49,6 +49,7 @@ internal fun HabitTrackerScreen(
     val habits = state.habits
     val duplicateHabitMessage = stringResource(R.string.duplicate_habit)
     val selectedDate = state.selectedDate
+    val canToggleCompletion = selectedDate == LocalDate.now()
     val completed = habits.count { selectedDate.toString() in it.completions }
     val progress = if (habits.isEmpty()) 0f else completed.toFloat() / habits.size
 
@@ -69,6 +70,7 @@ internal fun HabitTrackerScreen(
             0 -> TodayScreen(
                 habits = habits,
                 selectedDate = selectedDate,
+                canToggleCompletion = canToggleCompletion,
                 completed = completed,
                 progress = progress,
                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -132,6 +134,7 @@ private fun HabitNavigationBar(selectedTab: Int, onTabSelected: (Int) -> Unit) {
 private fun TodayScreen(
     habits: List<Habit>,
     selectedDate: LocalDate,
+    canToggleCompletion: Boolean,
     completed: Int,
     progress: Float,
     modifier: Modifier,
@@ -157,6 +160,7 @@ private fun TodayScreen(
             HabitCard(
                 habit = habit,
                 checked = selectedDate.toString() in habit.completions,
+                canToggleCompletion = canToggleCompletion,
                 onToggle = { onHabitToggle(habit.id) },
                 onDelete = { onHabitDelete(habit.id) }
             )
@@ -170,6 +174,9 @@ private fun HabitListHeader(date: LocalDate, onAddHabit: () -> Unit) {
         Column {
             Text(stringResource(if (date == LocalDate.now()) R.string.your_habits else R.string.habits), fontSize = 21.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
             Text(stringResource(R.string.little_progress_adds_up), fontSize = 13.sp, color = HabitColors.muted)
+            if (date != LocalDate.now()) {
+                Text(stringResource(R.string.check_ins_only_today), fontSize = 12.sp, color = HabitColors.muted)
+            }
         }
         TextButton(onClick = onAddHabit) { Text(stringResource(R.string.add), color = HabitColors.green, fontWeight = FontWeight.SemiBold) }
     }

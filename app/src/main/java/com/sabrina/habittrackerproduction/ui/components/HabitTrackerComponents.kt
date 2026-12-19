@@ -92,6 +92,7 @@ internal fun FocusCard() {
 internal fun HabitCard(
     habit: Habit,
     checked: Boolean,
+    canToggleCompletion: Boolean = true,
     onToggle: () -> Unit,
     onDelete: (() -> Unit)? = null
 ) {
@@ -103,7 +104,7 @@ internal fun HabitCard(
     var menuExpanded by remember(habit.id) { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().scale(scale).animateContentSize().clip(RoundedCornerShape(22.dp))
-            .background(cardColor).clickable(onClick = onToggle).padding(16.dp),
+            .background(cardColor).clickable(enabled = canToggleCompletion, onClick = onToggle).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(13.dp)
     ) {
@@ -146,6 +147,7 @@ internal fun HabitCard(
             Checkbox(
                 checked = checked,
                 onCheckedChange = { onToggle() },
+                enabled = canToggleCompletion,
                 modifier = Modifier.size(29.dp),
                 colors = CheckboxDefaults.colors(
                     checkedColor = HabitColors.green,

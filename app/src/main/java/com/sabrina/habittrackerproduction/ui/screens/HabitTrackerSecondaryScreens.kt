@@ -75,7 +75,9 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
             }
         }
         item { Text(stringResource(R.string.your_strongest_habit), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink) }
-        if (best != null) item { HabitCard(habit = best, checked = false, onToggle = {}) }
+        if (best != null) item {
+            HabitCard(habit = best, checked = false, canToggleCompletion = false, onToggle = {})
+        }
     }
 }
 

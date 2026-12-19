@@ -65,6 +65,7 @@ class HabitTrackerViewModel @Inject constructor(
     @RequiresApi(Build.VERSION_CODES.O)
     fun toggleCompletion(habitId: String) {
         val current = _uiState.value
+        if (current.selectedDate != LocalDate.now()) return
         val dateKey = current.selectedDate.toString()
         val updated = toggleHabitCompletion(current.userId, current.habits, habitId, dateKey)
         _uiState.value = current.copy(habits = updated)

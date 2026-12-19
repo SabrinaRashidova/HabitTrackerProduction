@@ -82,4 +82,5 @@
     <string name="google_services_unavailable">Google Play xizmatlarini tekshirib, qayta urinib ko‘ring.</string>
     <string name="google_sign_in_failed">Google orqali kirib bo‘lmadi. Qayta urinib ko‘ring.</string>
     <string name="choose_language_to_continue">Davom etish uchun tilni tanlang.</string>
+    <string name="check_ins_only_today">Belgilashlarni faqat bugun o‘zgartirish mumkin.</string>
 </resources>
