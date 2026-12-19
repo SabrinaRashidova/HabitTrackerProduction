@@ -34,9 +34,19 @@ internal object HabitJsonCodec {
                 (0 until values.length()).map { values.getString(it) }.toSet()
             }
             Habit(
-                item.getString("id"), item.getString("name"), item.getString("category"),
-                item.getString("emoji"), item.getLong("color"), item.getString("reminder"), days, completions,
-                if (item.has("startDate")) LocalDate.parse(item.getString("startDate")) else LocalDate.MIN
+                id = item.getString("id"),
+                name = item.getString("name"),
+                category = item.getString("category"),
+                emoji = item.getString("emoji"),
+                color = item.getLong("color"),
+                reminder = item.getString("reminder"),
+                days = days,
+                completions = completions,
+                startDate = if (item.has("startDate")) {
+                    LocalDate.parse(item.getString("startDate"))
+                } else {
+                    LocalDate.MIN
+                }
             )
         }
     }

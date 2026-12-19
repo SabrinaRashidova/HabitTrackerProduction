@@ -1,7 +1,6 @@
 package com.sabrina.habittrackerproduction.data
 
 import com.google.android.gms.tasks.Task
-import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
@@ -30,22 +29,22 @@ class FirebaseAuthenticationRepository(
     }
 
     override suspend fun signInWithEmail(email: String, password: String): AuthUser {
-        firebaseAuth.signInWithEmailAndPassword(email, password).awaitAuthResult()
+        firebaseAuth.signInWithEmailAndPassword(email, password).await()
         return firebaseAuth.currentUser.toAuthUser()
     }
 
     override suspend fun createAccount(email: String, password: String): AuthUser {
-        firebaseAuth.createUserWithEmailAndPassword(email, password).awaitAuthResult()
+        firebaseAuth.createUserWithEmailAndPassword(email, password).await()
         return firebaseAuth.currentUser.toAuthUser()
     }
 
     override suspend fun sendPasswordReset(email: String) {
-        firebaseAuth.sendPasswordResetEmail(email).awaitCompletion()
+        firebaseAuth.sendPasswordResetEmail(email).await()
     }
 
     override suspend fun signInWithGoogleIdToken(idToken: String): AuthUser {
         val credential = GoogleAuthProvider.getCredential(idToken, null)
-        firebaseAuth.signInWithCredential(credential).awaitAuthResult()
+        firebaseAuth.signInWithCredential(credential).await()
         return firebaseAuth.currentUser.toAuthUser()
     }
 
@@ -56,24 +55,19 @@ class FirebaseAuthenticationRepository(
             ?: error("Firebase completed authentication without an active user.")
 }
 
-private suspend fun Task<AuthResult>.awaitAuthResult(): AuthResult =
-    suspendCancellableCoroutine { continuation ->
+private suspend fun Task<*>.await() = suspendCancellableCoroutine<Unit> { continuation ->
         addOnCompleteListener { task ->
             if (task.isSuccessful) {
-                task.result?.let(continuation::resume)
-                    ?: continuation.resumeWithException(IllegalStateException("Authentication returned no result."))
+                if (continuation.isActive) continuation.resume(Unit)
             } else {
-                continuation.resumeWithException((task.exception ?: IllegalStateException("Authentication failed.")).toAuthenticationException())
+                if (continuation.isActive) {
+                    continuation.resumeWithException(
+                        (task.exception ?: IllegalStateException("Authentication failed.")).toAuthenticationException()
+                    )
+                }
             }
         }
     }
-
-private suspend fun Task<Void>.awaitCompletion() = suspendCancellableCoroutine { continuation ->
-    addOnCompleteListener { task ->
-        if (task.isSuccessful) continuation.resume(Unit)
-        else continuation.resumeWithException((task.exception ?: IllegalStateException("Request failed.")).toAuthenticationException())
-    }
-}
 
 private fun Throwable.toAuthenticationException(): Throwable {
     val firebaseErrorCode = (this as? FirebaseAuthException)?.errorCode ?: return this

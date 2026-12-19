@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -39,6 +40,7 @@ internal fun HabitTrackerRoot(
     val authState by authenticationViewModel.uiState.collectAsState()
     val habitState by habitTrackerViewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val googleServerClientId = stringResource(R.string.default_web_client_id)
     val credentialManager = remember(context) { CredentialManager.create(context) }
     val coroutineScope = rememberCoroutineScope()
     val user = authState.user
@@ -62,7 +64,7 @@ internal fun HabitTrackerRoot(
                     try {
                         val googleOption = GetGoogleIdOption.Builder()
                             .setFilterByAuthorizedAccounts(false)
-                            .setServerClientId(context.getString(R.string.default_web_client_id))
+                            .setServerClientId(googleServerClientId)
                             .build()
                         val request = GetCredentialRequest.Builder()
                             .addCredentialOption(googleOption)

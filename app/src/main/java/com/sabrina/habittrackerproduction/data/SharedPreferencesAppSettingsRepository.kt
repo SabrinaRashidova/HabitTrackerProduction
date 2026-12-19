@@ -1,6 +1,7 @@
 package com.sabrina.habittrackerproduction.data
 
 import android.content.Context
+import androidx.core.content.edit
 import com.sabrina.habittrackerproduction.domain.model.AppSettings
 import com.sabrina.habittrackerproduction.domain.repository.AppSettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -25,12 +26,12 @@ class SharedPreferencesAppSettingsRepository @Inject constructor(
     override val settings: StateFlow<AppSettings> = mutableSettings.asStateFlow()
 
     override fun setLanguage(languageTag: String) {
-        preferences.edit().putString(KEY_LANGUAGE, languageTag).apply()
+        preferences.edit { putString(KEY_LANGUAGE, languageTag) }
         mutableSettings.value = mutableSettings.value.copy(languageTag = languageTag)
     }
 
     override fun setDarkTheme(enabled: Boolean) {
-        preferences.edit().putBoolean(KEY_DARK_THEME, enabled).apply()
+        preferences.edit { putBoolean(KEY_DARK_THEME, enabled) }
         mutableSettings.value = mutableSettings.value.copy(darkTheme = enabled)
     }
 

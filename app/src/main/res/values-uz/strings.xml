@@ -43,7 +43,7 @@
     <string name="your_space">Shaxsiy sahifangiz</string>
     <string name="growing_at_your_own_pace">O‘z sur’atingizda rivojlaning</string>
     <string name="signed_in">Tizimga kirilgan</string>
-    <string name="habits_on_account">Bu hisobda %1$d ta odat</string>
+
     <string name="profile_quote">Yaxshi odat — o‘zingizga bergan va’dangiz. Mehribon bo‘ling, o‘zingizga moslang.</string>
     <string name="sign_out">Chiqish</string>
     <string name="make_today_count">Bugunni\nmazmunli o‘tkazing.</string>
@@ -93,4 +93,8 @@
     <string name="starter_habit_reading">20 bet o‘qish</string>
     <string name="starter_habit_movement">Harakat qilish</string>
     <string name="starter_habit_journal">Kechki kundalik</string>
+    <plurals name="habits_on_account">
+        <item quantity="one">Bu hisobda %1$d ta odat</item>
+        <item quantity="other">Bu hisobda %1$d ta odat</item>
+    </plurals>
 </resources>

@@ -1,7 +1,5 @@
 package com.sabrina.habittrackerproduction.ui.viewmodel
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import com.sabrina.habittrackerproduction.domain.model.Habit
 import com.sabrina.habittrackerproduction.domain.usecase.habit.AddHabit
 import com.sabrina.habittrackerproduction.domain.usecase.habit.AddHabitResult
@@ -19,7 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.time.LocalDate
 import javax.inject.Inject
 
-data class HabitTrackerUiState @RequiresApi(Build.VERSION_CODES.O) constructor(
+data class HabitTrackerUiState(
     val habits: List<Habit> = emptyList(),
     val userId: String? = null,
     val selectedDate: LocalDate = LocalDate.now(),
@@ -32,31 +30,25 @@ data class HabitTrackerUiState @RequiresApi(Build.VERSION_CODES.O) constructor(
 /** Owns screen state and user actions; survives Activity recreation. */
 @HiltViewModel
 class HabitTrackerViewModel @Inject constructor(
-    private val loadHabitsForUser: LoadHabitsForUser,
-    private val addHabit: AddHabit,
-    private val toggleHabitCompletion: ToggleHabitCompletion,
-    private val deleteHabit: DeleteHabit,
-    private val updateHabit: UpdateHabit
+    private val loadHabitsForUserUseCase: LoadHabitsForUser,
+    private val addHabitUseCase: AddHabit,
+    private val toggleHabitCompletionUseCase: ToggleHabitCompletion,
+    private val deleteHabitUseCase: DeleteHabit,
+    private val updateHabitUseCase: UpdateHabit
 ) : ViewModel() {
-    @RequiresApi(Build.VERSION_CODES.O)
     private val _uiState = MutableStateFlow(HabitTrackerUiState())
-    @RequiresApi(Build.VERSION_CODES.O)
     val uiState: StateFlow<HabitTrackerUiState> = _uiState.asStateFlow()
-    @RequiresApi(Build.VERSION_CODES.O)
     fun activateUser(userId: String?) {
         val current = _uiState.value
         if (current.userId == userId) return
         _uiState.value = HabitTrackerUiState(
-            habits = loadHabitsForUser(userId),
+            habits = loadHabitsForUserUseCase(userId),
             userId = userId
         )
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     fun selectDate(date: LocalDate) { _uiState.value = _uiState.value.copy(selectedDate = date) }
-    @RequiresApi(Build.VERSION_CODES.O)
     fun selectTab(tab: Int) { _uiState.value = _uiState.value.copy(selectedTab = tab) }
-    @RequiresApi(Build.VERSION_CODES.O)
     fun showAddHabitDialog() {
         _uiState.value = _uiState.value.copy(
             isAddHabitDialogVisible = true,
@@ -71,7 +63,6 @@ class HabitTrackerViewModel @Inject constructor(
             hasDuplicateHabitName = false
         )
     }
-    @RequiresApi(Build.VERSION_CODES.O)
     fun dismissAddHabitDialog() {
         _uiState.value = _uiState.value.copy(
             isAddHabitDialogVisible = false,
@@ -84,11 +75,10 @@ class HabitTrackerViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(hasDuplicateHabitName = false)
         }
     }
-    @RequiresApi(Build.VERSION_CODES.O)
     fun toggleCompletion(habitId: String) {
         val current = _uiState.value
         if (current.selectedDate != LocalDate.now()) return
-        val updated = toggleHabitCompletion(
+        val updated = toggleHabitCompletionUseCase(
             userId = current.userId,
             habits = current.habits,
             habitId = habitId,
@@ -97,10 +87,9 @@ class HabitTrackerViewModel @Inject constructor(
         _uiState.value = current.copy(habits = updated)
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     fun addHabit(habit: Habit) {
         val current = _uiState.value
-        when (val result = addHabit(current.userId, current.habits, habit)) {
+        when (val result = addHabitUseCase(current.userId, current.habits, habit)) {
             AddHabitResult.Duplicate -> {
                 _uiState.value = current.copy(hasDuplicateHabitName = true)
             }
@@ -122,7 +111,7 @@ class HabitTrackerViewModel @Inject constructor(
             return
         }
 
-        when (val result = updateHabit(current.userId, current.habits, habit)) {
+        when (val result = updateHabitUseCase(current.userId, current.habits, habit)) {
             is UpdateHabitResult.Updated -> {
                 _uiState.value = current.copy(
                     habits = result.habits,
@@ -138,10 +127,9 @@ class HabitTrackerViewModel @Inject constructor(
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     fun deleteHabit(habitId: String) {
         val current = _uiState.value
-        val updated = deleteHabit(current.userId, current.habits, habitId)
+        val updated = deleteHabitUseCase(current.userId, current.habits, habitId)
         _uiState.value = current.copy(habits = updated)
     }
 }

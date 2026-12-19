@@ -43,7 +43,7 @@
     <string name="your_space">Your space</string>
     <string name="growing_at_your_own_pace">Growing at your own pace</string>
     <string name="signed_in">Signed in</string>
-    <string name="habits_on_account">%1$d habits on this account</string>
+
     <string name="profile_quote">A good habit is a promise you keep to yourself. Keep it kind, keep it yours.</string>
     <string name="sign_out">Sign out</string>
     <string name="make_today_count">Make today\ncount.</string>
@@ -93,4 +93,8 @@
     <string name="starter_habit_reading">Read 20 pages</string>
     <string name="starter_habit_movement">Move your body</string>
     <string name="starter_habit_journal">Evening journal</string>
+    <plurals name="habits_on_account">
+        <item quantity="one">%1$d habit on this account</item>
+        <item quantity="other">%1$d habits on this account</item>
+    </plurals>
 </resources>

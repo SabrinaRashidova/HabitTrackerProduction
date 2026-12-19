@@ -3,6 +3,7 @@ package com.sabrina.habittrackerproduction.data
 import com.sabrina.habittrackerproduction.domain.model.Habit
 import com.sabrina.habittrackerproduction.domain.model.starterHabits
 import com.sabrina.habittrackerproduction.domain.repository.HabitRepository
+import androidx.core.content.edit
 
 import android.content.Context
 
@@ -19,12 +20,12 @@ class SharedPreferencesHabitRepository(context: Context) : HabitRepository {
         val legacy = preferences.getString(LEGACY_HABITS_KEY, null) ?: return starterHabits
         val migratedHabits = HabitJsonCodec.decode(legacy).getOrNull() ?: return starterHabits
         save(userId, migratedHabits)
-        preferences.edit().remove(LEGACY_HABITS_KEY).apply()
+        preferences.edit { remove(LEGACY_HABITS_KEY) }
         return migratedHabits
     }
 
     override fun save(userId: String, habits: List<Habit>) {
-        preferences.edit().putString("habits_$userId", HabitJsonCodec.encode(habits)).apply()
+        preferences.edit { putString("habits_$userId", HabitJsonCodec.encode(habits)) }
     }
 
     private companion object {

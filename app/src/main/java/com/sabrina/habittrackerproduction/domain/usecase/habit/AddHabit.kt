@@ -1,8 +1,8 @@
 package com.sabrina.habittrackerproduction.domain.usecase.habit
 
 import com.sabrina.habittrackerproduction.domain.model.Habit
+import com.sabrina.habittrackerproduction.domain.model.normalizedHabitName
 import com.sabrina.habittrackerproduction.domain.repository.HabitRepository
-import java.util.Locale
 import javax.inject.Inject
 
 sealed interface AddHabitResult {
@@ -15,8 +15,8 @@ class AddHabit @Inject constructor(
     private val repository: HabitRepository
 ) {
     operator fun invoke(userId: String?, currentHabits: List<Habit>, habit: Habit): AddHabitResult {
-        val normalizedName = habit.name.normalized()
-        if (currentHabits.any { it.name.normalized() == normalizedName }) {
+        val normalizedName = habit.name.normalizedHabitName()
+        if (currentHabits.any { it.name.normalizedHabitName() == normalizedName }) {
             return AddHabitResult.Duplicate
         }
 
@@ -24,7 +24,4 @@ class AddHabit @Inject constructor(
         userId?.let { repository.save(it, updated) }
         return AddHabitResult.Added(updated)
     }
-
-    private fun String.normalized(): String =
-        trim().replace(Regex("\\s+"), " ").lowercase(Locale.ROOT)
 }
