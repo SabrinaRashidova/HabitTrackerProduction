@@ -23,4 +23,13 @@
         <item quantity="one">এই অ্যাকাউন্টে %1$dটি অভ্যাস</item>
         <item quantity="other">এই অ্যাকাউন্টে %1$dটি অভ্যাস</item>
     </plurals>
+    <string name="email_verification_title">আপনার ইমেইল যাচাই করুন</string>
+    <string name="email_verification_message">%1$s ঠিকানায় যাচাইকরণ লিংক পাঠানো হয়েছে। লিংকটি খুলে ঠিকানা যাচাই করে এখানে ফিরে আসুন।</string>
+    <string name="check_verification_status">যাচাই করেছি</string>
+    <string name="resend_verification_email">যাচাইকরণ ইমেইল আবার পাঠান</string>
+    <string name="use_another_account">অন্য অ্যাকাউন্ট ব্যবহার করুন</string>
+    <string name="email_not_verified">এখনও নিশ্চিতকরণ পাওয়া যায়নি। ইনবক্স দেখুন বা ইমেইলটি আবার পাঠান।</string>
+    <string name="email_verification_sent">যাচাইকরণ ইমেইল পাঠানো হয়েছে।</string>
+    <string name="create_app_password">এই অ্যাপের জন্য একটি পাসওয়ার্ড তৈরি করুন</string>
+    <string name="confirm_app_password">অ্যাপের পাসওয়ার্ডটি নিশ্চিত করুন</string>
 </resources>

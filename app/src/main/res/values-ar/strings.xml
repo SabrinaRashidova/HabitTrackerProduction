@@ -27,4 +27,13 @@
         <item quantity="many">%1$d عادة في هذا الحساب</item>
         <item quantity="other">%1$d عادة في هذا الحساب</item>
     </plurals>
+    <string name="email_verification_title">تحقق من بريدك الإلكتروني</string>
+    <string name="email_verification_message">أرسلنا رابط التحقق إلى %1$s. افتحه وأكد عنوانك ثم عُد إلى هنا.</string>
+    <string name="check_verification_status">تم التحقق</string>
+    <string name="resend_verification_email">إعادة إرسال رسالة التحقق</string>
+    <string name="use_another_account">استخدام حساب آخر</string>
+    <string name="email_not_verified">لم يصلنا التأكيد بعد. تحقق من بريدك أو أعد إرسال الرسالة.</string>
+    <string name="email_verification_sent">تم إرسال رسالة التحقق.</string>
+    <string name="create_app_password">أنشئ كلمة مرور لهذا التطبيق</string>
+    <string name="confirm_app_password">أكد كلمة مرور التطبيق</string>
 </resources>

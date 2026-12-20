@@ -21,7 +21,7 @@ class FirebaseAuthenticationRepository(
     override val authState: Flow<AuthUser?> = callbackFlow {
         val listener = FirebaseAuth.AuthStateListener { auth ->
             trySend(auth.currentUser?.let { user ->
-                AuthUser(user.uid, user.email, user.displayName)
+                AuthUser(user.uid, user.email, user.displayName, user.isEmailVerified)
             })
         }
         firebaseAuth.addAuthStateListener(listener)
@@ -30,11 +30,24 @@ class FirebaseAuthenticationRepository(
 
     override suspend fun signInWithEmail(email: String, password: String): AuthUser {
         firebaseAuth.signInWithEmailAndPassword(email, password).await()
+        firebaseAuth.currentUser?.reload()?.await()
         return firebaseAuth.currentUser.toAuthUser()
     }
 
     override suspend fun createAccount(email: String, password: String): AuthUser {
         firebaseAuth.createUserWithEmailAndPassword(email, password).await()
+        firebaseAuth.currentUser?.sendEmailVerification()?.await()
+        return firebaseAuth.currentUser.toAuthUser()
+    }
+
+    override suspend fun resendEmailVerification() {
+        val user = firebaseAuth.currentUser ?: error("There is no signed-in account to verify.")
+        user.sendEmailVerification().await()
+    }
+
+    override suspend fun refreshCurrentUser(): AuthUser? {
+        val user = firebaseAuth.currentUser ?: return null
+        user.reload().await()
         return firebaseAuth.currentUser.toAuthUser()
     }
 
@@ -51,7 +64,7 @@ class FirebaseAuthenticationRepository(
     override fun signOut() = firebaseAuth.signOut()
 
     private fun com.google.firebase.auth.FirebaseUser?.toAuthUser(): AuthUser =
-        this?.let { AuthUser(uid, email, displayName) }
+        this?.let { AuthUser(uid, email, displayName, isEmailVerified) }
             ?: error("Firebase completed authentication without an active user.")
 }
 

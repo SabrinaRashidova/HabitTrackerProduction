@@ -25,4 +25,13 @@
         <item quantity="many">Привычек в аккаунте: %1$d</item>
         <item quantity="other">Привычек в аккаунте: %1$d</item>
     </plurals>
+    <string name="email_verification_title">Подтвердите адрес электронной почты</string>
+    <string name="email_verification_message">Мы отправили ссылку для подтверждения на %1$s. Откройте её, подтвердите адрес и вернитесь в приложение.</string>
+    <string name="check_verification_status">Я подтвердил(а)</string>
+    <string name="resend_verification_email">Отправить письмо повторно</string>
+    <string name="use_another_account">Использовать другой аккаунт</string>
+    <string name="email_not_verified">Подтверждение пока не получено. Проверьте почту или отправьте письмо ещё раз.</string>
+    <string name="email_verification_sent">Письмо для подтверждения отправлено.</string>
+    <string name="create_app_password">Создайте пароль для приложения</string>
+    <string name="confirm_app_password">Подтвердите пароль приложения</string>
 </resources>

@@ -149,7 +149,16 @@ internal fun AuthenticationScreen(
             value = password,
             onValueChange = { password = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.password)) },
+            label = {
+                Text(
+                    stringResource(
+                        when {
+                            state.isSignUp -> R.string.create_app_password
+                            else -> R.string.password
+                        }
+                    )
+                )
+            },
             singleLine = true,
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
@@ -167,7 +176,7 @@ internal fun AuthenticationScreen(
                 value = confirmPassword,
                 onValueChange = { confirmPassword = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.confirm_password)) },
+                label = { Text(stringResource(R.string.confirm_app_password)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
@@ -291,7 +300,7 @@ private fun WelcomeMark() {
 }
 
 @androidx.annotation.StringRes
-private fun AuthenticationMessage.toStringResource(): Int = when (this) {
+internal fun AuthenticationMessage.toStringResource(): Int = when (this) {
     AuthenticationMessage.PasswordTooShort -> R.string.password_too_short
     AuthenticationMessage.PasswordsMismatch -> R.string.passwords_mismatch
     AuthenticationMessage.EnterEmailFirst -> R.string.enter_email_first
@@ -307,6 +316,8 @@ private fun AuthenticationMessage.toStringResource(): Int = when (this) {
     AuthenticationMessage.GoogleNoAccount -> R.string.google_no_account
     AuthenticationMessage.GoogleServicesUnavailable -> R.string.google_services_unavailable
     AuthenticationMessage.GoogleSignInFailed -> R.string.google_sign_in_failed
+    AuthenticationMessage.EmailNotVerified -> R.string.email_not_verified
+    AuthenticationMessage.EmailVerificationSent -> R.string.email_verification_sent
 }
 
 @Composable

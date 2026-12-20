@@ -22,4 +22,13 @@
     <plurals name="habits_on_account">
         <item quantity="other">此账户有 %1$d 个习惯</item>
     </plurals>
+    <string name="email_verification_title">验证您的电子邮件</string>
+    <string name="email_verification_message">我们已向 %1$s 发送验证链接。请打开链接验证地址，然后返回此处。</string>
+    <string name="check_verification_status">我已验证</string>
+    <string name="resend_verification_email">重新发送验证邮件</string>
+    <string name="use_another_account">使用其他账号</string>
+    <string name="email_not_verified">尚未收到验证确认。请检查收件箱或重新发送邮件。</string>
+    <string name="email_verification_sent">验证邮件已发送。</string>
+    <string name="create_app_password">为此应用创建密码</string>
+    <string name="confirm_app_password">确认应用密码</string>
 </resources>

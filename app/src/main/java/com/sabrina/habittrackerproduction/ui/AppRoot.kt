@@ -36,11 +36,12 @@ import com.sabrina.habittrackerproduction.ui.auth.AuthenticationLoading
 import com.sabrina.habittrackerproduction.ui.auth.AuthenticationMessage
 import com.sabrina.habittrackerproduction.ui.auth.AuthenticationScreen
 import com.sabrina.habittrackerproduction.ui.auth.AuthenticationViewModel
+import com.sabrina.habittrackerproduction.ui.auth.EmailVerificationScreen
 import com.sabrina.habittrackerproduction.ui.auth.WelcomeIntro
 import com.sabrina.habittrackerproduction.ui.viewmodel.HabitTrackerViewModel
 import kotlinx.coroutines.launch
 
-private enum class RootDestination { LOADING, WELCOME, AUTHENTICATION, HABITS_LOADING, TRACKER }
+private enum class RootDestination { LOADING, WELCOME, AUTHENTICATION, EMAIL_VERIFICATION, HABITS_LOADING, TRACKER }
 
 @Composable
 internal fun HabitTrackerRoot(
@@ -59,14 +60,16 @@ internal fun HabitTrackerRoot(
     val coroutineScope = rememberCoroutineScope()
     val user = authState.user
 
-    LaunchedEffect(user?.id) {
-        habitTrackerViewModel.activateUser(user?.id)
+    val verifiedUserId = user?.takeIf { it.emailVerified }?.id
+    LaunchedEffect(verifiedUserId) {
+        habitTrackerViewModel.activateUser(verifiedUserId)
     }
 
     val destination = when {
         authState.isLoading -> RootDestination.LOADING
         user == null && !settings.hasSeenWelcome -> RootDestination.WELCOME
         user == null -> RootDestination.AUTHENTICATION
+        !user.emailVerified -> RootDestination.EMAIL_VERIFICATION
         habitState.userId != user.id -> RootDestination.HABITS_LOADING
         else -> RootDestination.TRACKER
     }
@@ -127,6 +130,13 @@ internal fun HabitTrackerRoot(
                         }
                     }
                 }
+            )
+            RootDestination.EMAIL_VERIFICATION -> EmailVerificationScreen(
+                email = user?.email.orEmpty(),
+                state = authState,
+                onCheckVerification = authenticationViewModel::checkEmailVerification,
+                onResendEmail = authenticationViewModel::resendEmailVerification,
+                onSignOut = authenticationViewModel::signOut
             )
             RootDestination.TRACKER -> user?.let {
                 HabitTrackerScreen(

@@ -14,6 +14,8 @@
     <string name="auth_subtitle_signin">Sign in to keep your progress going.</string>
     <string name="email_address">Email address</string>
     <string name="password">Password</string>
+    <string name="create_app_password">Create a password for this app</string>
+    <string name="confirm_app_password">Confirm your app password</string>
     <string name="confirm_password">Confirm password</string>
     <string name="show">Show</string>
     <string name="hide">Hide</string>
@@ -73,6 +75,13 @@
     <string name="google_no_account">No Google account is available on this device. Add a Google account in Settings, or use email and password.</string>
     <string name="google_services_unavailable">Google sign-in failed. Check that Google Play services is available and try again.</string>
     <string name="google_sign_in_failed">Google sign-in couldn’t be completed. Try again.</string>
+    <string name="email_verification_title">Verify your email</string>
+    <string name="email_verification_message">We sent a verification link to %1$s. Open it, verify your address, then return here.</string>
+    <string name="check_verification_status">I’ve verified</string>
+    <string name="resend_verification_email">Resend verification email</string>
+    <string name="use_another_account">Use another account</string>
+    <string name="email_not_verified">We haven’t received confirmation yet. Check your inbox or resend the email.</string>
+    <string name="email_verification_sent">Verification email sent.</string>
     <string name="password_reset_sent">Password reset email sent.</string>
     <string name="invalid_email">Enter a valid email address.</string>
     <string name="email_already_in_use">An account already exists for this email. Try signing in.</string>

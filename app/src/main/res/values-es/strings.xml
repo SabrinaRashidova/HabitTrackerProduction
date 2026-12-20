@@ -23,4 +23,13 @@
         <item quantity="one">%1$d hábito en esta cuenta</item>
         <item quantity="other">%1$d hábitos en esta cuenta</item>
     </plurals>
+    <string name="email_verification_title">Verifica tu correo electrónico</string>
+    <string name="email_verification_message">Enviamos un enlace de verificación a %1$s. Ábrelo, confirma tu dirección y vuelve aquí.</string>
+    <string name="check_verification_status">Ya lo verifiqué</string>
+    <string name="resend_verification_email">Reenviar correo de verificación</string>
+    <string name="use_another_account">Usar otra cuenta</string>
+    <string name="email_not_verified">Aún no recibimos la confirmación. Revisa tu bandeja de entrada o reenvía el correo.</string>
+    <string name="email_verification_sent">Correo de verificación enviado.</string>
+    <string name="create_app_password">Crea una contraseña para esta aplicación</string>
+    <string name="confirm_app_password">Confirma la contraseña de la aplicación</string>
 </resources>

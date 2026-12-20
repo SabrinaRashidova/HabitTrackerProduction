@@ -67,6 +67,33 @@ class AuthenticationViewModel @Inject constructor(
         }
     }
 
+    fun checkEmailVerification() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSubmitting = true, message = null) }
+            runCatching { repository.refreshCurrentUser() }
+                .onSuccess { user ->
+                    _uiState.update {
+                        it.copy(
+                            user = user,
+                            isSubmitting = false,
+                            message = if (user?.emailVerified == true) null else AuthenticationMessage.EmailNotVerified,
+                            messageIsError = user?.emailVerified != true
+                        )
+                    }
+                }
+                .onFailure { error -> _uiState.update { it.copy(isSubmitting = false, message = error.toUiMessage(), messageIsError = true) } }
+        }
+    }
+
+    fun resendEmailVerification() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSubmitting = true, message = null) }
+            runCatching { repository.resendEmailVerification() }
+                .onSuccess { _uiState.update { it.copy(isSubmitting = false, message = AuthenticationMessage.EmailVerificationSent, messageIsError = false) } }
+                .onFailure { error -> _uiState.update { it.copy(isSubmitting = false, message = error.toUiMessage(), messageIsError = true) } }
+        }
+    }
+
     fun signInWithGoogleIdToken(idToken: String) = authenticate {
         repository.signInWithGoogleIdToken(idToken)
     }
@@ -105,5 +132,5 @@ enum class AuthenticationMessage {
     PasswordTooShort, PasswordsMismatch, EnterEmailFirst, PasswordResetSent,
     InvalidEmail, EmailAlreadyInUse, WeakPassword, InvalidCredentials, NetworkError,
     RateLimited, UnknownError, GoogleCredentialInvalid, GoogleNoAccount,
-    GoogleServicesUnavailable, GoogleSignInFailed
+    GoogleServicesUnavailable, GoogleSignInFailed, EmailNotVerified, EmailVerificationSent
 }

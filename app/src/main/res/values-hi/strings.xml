@@ -23,4 +23,13 @@
         <item quantity="one">इस खाते में %1$d आदत</item>
         <item quantity="other">इस खाते में %1$d आदतें</item>
     </plurals>
+    <string name="email_verification_title">अपना ईमेल सत्यापित करें</string>
+    <string name="email_verification_message">हमने %1$s पर सत्यापन लिंक भेजा है। उसे खोलें, अपना ईमेल सत्यापित करें और फिर यहाँ लौटें।</string>
+    <string name="check_verification_status">मैंने सत्यापित कर लिया</string>
+    <string name="resend_verification_email">सत्यापन ईमेल फिर से भेजें</string>
+    <string name="use_another_account">दूसरे खाते का उपयोग करें</string>
+    <string name="email_not_verified">अभी पुष्टि नहीं मिली है। इनबॉक्स देखें या ईमेल फिर से भेजें।</string>
+    <string name="email_verification_sent">सत्यापन ईमेल भेज दिया गया।</string>
+    <string name="create_app_password">इस ऐप के लिए पासवर्ड बनाएँ</string>
+    <string name="confirm_app_password">ऐप का पासवर्ड दोबारा दर्ज करें</string>
 </resources>
