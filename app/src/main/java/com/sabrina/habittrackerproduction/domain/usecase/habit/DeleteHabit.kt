@@ -8,7 +8,7 @@ import javax.inject.Inject
 class DeleteHabit @Inject constructor(
     private val repository: HabitRepository
 ) {
-    operator fun invoke(userId: String?, habits: List<Habit>, habitId: String): List<Habit> {
+    suspend operator fun invoke(userId: String?, habits: List<Habit>, habitId: String): List<Habit> {
         val updated = habits.filterNot { it.id == habitId }
         userId?.let { repository.save(it, updated) }
         return updated

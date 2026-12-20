@@ -10,7 +10,7 @@ import javax.inject.Inject
 class ToggleHabitCompletion @Inject constructor(
     private val repository: HabitRepository
 ) {
-    operator fun invoke(
+    suspend operator fun invoke(
         userId: String?,
         habits: List<Habit>,
         habitId: String,

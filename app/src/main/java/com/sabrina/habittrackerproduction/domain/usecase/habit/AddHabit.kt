@@ -14,7 +14,7 @@ sealed interface AddHabitResult {
 class AddHabit @Inject constructor(
     private val repository: HabitRepository
 ) {
-    operator fun invoke(userId: String?, currentHabits: List<Habit>, habit: Habit): AddHabitResult {
+    suspend operator fun invoke(userId: String?, currentHabits: List<Habit>, habit: Habit): AddHabitResult {
         val normalizedName = habit.name.normalizedHabitName()
         if (currentHabits.any { it.name.normalizedHabitName() == normalizedName }) {
             return AddHabitResult.Duplicate

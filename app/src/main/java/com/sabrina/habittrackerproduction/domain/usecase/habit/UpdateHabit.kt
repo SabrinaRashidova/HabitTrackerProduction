@@ -15,7 +15,7 @@ sealed interface UpdateHabitResult {
 class UpdateHabit @Inject constructor(
     private val repository: HabitRepository
 ) {
-    operator fun invoke(
+    suspend operator fun invoke(
         userId: String?,
         currentHabits: List<Habit>,
         replacement: Habit

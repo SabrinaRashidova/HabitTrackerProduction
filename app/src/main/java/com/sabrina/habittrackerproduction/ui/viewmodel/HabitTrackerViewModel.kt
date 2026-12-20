@@ -9,12 +9,18 @@ import com.sabrina.habittrackerproduction.domain.usecase.habit.ToggleHabitComple
 import com.sabrina.habittrackerproduction.domain.usecase.habit.UpdateHabit
 import com.sabrina.habittrackerproduction.domain.usecase.habit.UpdateHabitResult
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class HabitTrackerUiState(
     val habits: List<Habit> = emptyList(),
@@ -37,13 +43,25 @@ class HabitTrackerViewModel @Inject constructor(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HabitTrackerUiState())
     val uiState: StateFlow<HabitTrackerUiState> = _uiState.asStateFlow()
+    private var observeHabitsJob: Job? = null
+    private val actionMutex = Mutex()
+
     fun activateUser(userId: String?) {
         val current = _uiState.value
         if (current.userId == userId) return
+        observeHabitsJob?.cancel()
         _uiState.value = HabitTrackerUiState(
-            habits = loadHabitsForUserUseCase(userId),
             userId = userId
         )
+        if (userId != null) {
+            observeHabitsJob = viewModelScope.launch {
+                loadHabitsForUserUseCase(userId).collect { habits ->
+                    if (_uiState.value.userId == userId) {
+                        _uiState.value = _uiState.value.copy(habits = habits)
+                    }
+                }
+            }
+        }
     }
 
     fun selectDate(date: LocalDate) { _uiState.value = _uiState.value.copy(selectedDate = date) }
@@ -75,60 +93,76 @@ class HabitTrackerViewModel @Inject constructor(
         }
     }
     fun toggleCompletion(habitId: String) {
-        val current = _uiState.value
-        if (current.selectedDate != LocalDate.now()) return
-        val updated = toggleHabitCompletionUseCase(
-            userId = current.userId,
-            habits = current.habits,
-            habitId = habitId,
-            date = current.selectedDate
-        )
-        _uiState.value = current.copy(habits = updated)
+        viewModelScope.launch {
+            actionMutex.withLock {
+                val current = _uiState.value
+                if (current.selectedDate != LocalDate.now()) return@withLock
+                val updated = toggleHabitCompletionUseCase(
+                    userId = current.userId,
+                    habits = current.habits,
+                    habitId = habitId,
+                    date = current.selectedDate
+                )
+                _uiState.value = current.copy(habits = updated)
+            }
+        }
     }
 
     fun addHabit(habit: Habit) {
-        val current = _uiState.value
-        when (val result = addHabitUseCase(current.userId, current.habits, habit)) {
-            AddHabitResult.Duplicate -> {
-                _uiState.value = current.copy(hasDuplicateHabitName = true)
-            }
-            is AddHabitResult.Added -> {
-                _uiState.value = current.copy(
-                    habits = result.habits,
-                    isAddHabitDialogVisible = false,
-                    habitBeingEdited = null,
-                    hasDuplicateHabitName = false
-                )
+        viewModelScope.launch {
+            actionMutex.withLock {
+                val current = _uiState.value
+                when (val result = addHabitUseCase(current.userId, current.habits, habit)) {
+                    AddHabitResult.Duplicate -> _uiState.value = current.copy(hasDuplicateHabitName = true)
+                    is AddHabitResult.Added -> _uiState.value = current.copy(
+                        habits = result.habits,
+                        isAddHabitDialogVisible = false,
+                        habitBeingEdited = null,
+                        hasDuplicateHabitName = false
+                    )
+                }
             }
         }
     }
 
     fun saveHabit(habit: Habit) {
-        val current = _uiState.value
-        if (current.habitBeingEdited == null) {
-            addHabit(habit)
-            return
-        }
+        viewModelScope.launch {
+            actionMutex.withLock {
+                val current = _uiState.value
+                if (current.habitBeingEdited == null) {
+                    when (val result = addHabitUseCase(current.userId, current.habits, habit)) {
+                        AddHabitResult.Duplicate -> _uiState.value = current.copy(hasDuplicateHabitName = true)
+                        is AddHabitResult.Added -> _uiState.value = current.copy(
+                            habits = result.habits,
+                            isAddHabitDialogVisible = false,
+                            habitBeingEdited = null,
+                            hasDuplicateHabitName = false
+                        )
+                    }
+                    return@withLock
+                }
 
-        when (val result = updateHabitUseCase(current.userId, current.habits, habit)) {
-            is UpdateHabitResult.Updated -> {
-                _uiState.value = current.copy(
-                    habits = result.habits,
-                    isAddHabitDialogVisible = false,
-                    habitBeingEdited = null,
-                    hasDuplicateHabitName = false
-                )
+                when (val result = updateHabitUseCase(current.userId, current.habits, habit)) {
+                    is UpdateHabitResult.Updated -> _uiState.value = current.copy(
+                        habits = result.habits,
+                        isAddHabitDialogVisible = false,
+                        habitBeingEdited = null,
+                        hasDuplicateHabitName = false
+                    )
+                    UpdateHabitResult.Duplicate -> _uiState.value = current.copy(hasDuplicateHabitName = true)
+                    UpdateHabitResult.NotFound -> dismissAddHabitDialog()
+                }
             }
-            UpdateHabitResult.Duplicate -> {
-                _uiState.value = current.copy(hasDuplicateHabitName = true)
-            }
-            UpdateHabitResult.NotFound -> dismissAddHabitDialog()
         }
     }
 
     fun deleteHabit(habitId: String) {
-        val current = _uiState.value
-        val updated = deleteHabitUseCase(current.userId, current.habits, habitId)
-        _uiState.value = current.copy(habits = updated)
+        viewModelScope.launch {
+            actionMutex.withLock {
+                val current = _uiState.value
+                val updated = deleteHabitUseCase(current.userId, current.habits, habitId)
+                _uiState.value = current.copy(habits = updated)
+            }
+        }
     }
 }
