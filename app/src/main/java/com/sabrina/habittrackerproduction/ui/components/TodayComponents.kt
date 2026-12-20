@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,7 +43,11 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import com.sabrina.habittrackerproduction.R
+import com.sabrina.habittrackerproduction.domain.model.Habit
+import com.sabrina.habittrackerproduction.domain.model.starterHabitSuggestions
+import com.sabrina.habittrackerproduction.ui.format.localizedDisplayName
 import com.sabrina.habittrackerproduction.ui.theme.HabitColors
+import com.sabrina.habittrackerproduction.ui.animation.StaggeredEntrance
 
 @Composable
 internal fun TopBar(onProfile: () -> Unit) {
@@ -218,11 +223,45 @@ internal fun FocusCard() {
 }
 
 @Composable
-internal fun EmptyState(onAdd: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("🌿", fontSize = 34.sp); Text(stringResource(R.string.make_room_for_ritual), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
+internal fun EmptyState(onAdd: () -> Unit, onAddSuggestion: (Habit) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        Text("🌿", fontSize = 34.sp)
+        Text(stringResource(R.string.make_room_for_ritual), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
         Text(stringResource(R.string.future_self_thanks), fontSize = 13.sp, color = HabitColors.muted)
-        Button(onClick = onAdd, colors = ButtonDefaults.buttonColors(containerColor = HabitColors.green)) { Text(stringResource(R.string.create_habit)) }
+        Spacer(Modifier.height(3.dp))
+        Text(stringResource(R.string.starter_habit_suggestions), modifier = Modifier.fillMaxWidth(), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = HabitColors.muted)
+        starterHabitSuggestions.forEachIndexed { index, suggestion ->
+            StaggeredEntrance(index) {
+                HabitSuggestionRow(suggestion, onAdd = { onAddSuggestion(suggestion.copy(startDate = LocalDate.now(), completions = emptySet())) })
+            }
+        }
+        TextButton(onClick = onAdd) { Text(stringResource(R.string.create_habit), color = HabitColors.green, fontWeight = FontWeight.SemiBold) }
+    }
+}
+
+@Composable
+private fun HabitSuggestionRow(habit: Habit, onAdd: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(HabitColors.canvas)
+            .clickable(role = Role.Button, onClick = onAdd)
+            .padding(start = 12.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(habit.emoji, fontSize = 20.sp)
+        Text(
+            habit.localizedDisplayName(),
+            modifier = Modifier.weight(1f),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = HabitColors.ink,
+            maxLines = 1
+        )
+        Text(stringResource(R.string.add), color = HabitColors.green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
 }
 

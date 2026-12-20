@@ -14,6 +14,7 @@
     <string name="edit_habit">Изменить привычку</string>
     <string name="update_habit">Сохранить изменения</string>
     <string name="starter_habit_water">Пить воду</string>
+    <string name="starter_habit_suggestions">Идеи для начала</string>
     <string name="starter_habit_reading">Читать 20 страниц</string>
     <string name="starter_habit_movement">Двигаться</string>
     <string name="starter_habit_journal">Вечерний дневник</string>

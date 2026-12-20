@@ -80,6 +80,7 @@ internal fun HabitTrackerScreen(
                     onHabitDelete = viewModel::deleteHabit,
                     onHabitEdit = viewModel::showEditHabitDialog,
                     onAddHabit = viewModel::showAddHabitDialog,
+                    onAddSuggestion = viewModel::addHabit,
                     onProfile = { viewModel.selectTab(2) }
                 )
                 1 -> InsightsScreen(habits, Modifier.fillMaxSize())

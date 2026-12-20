@@ -14,6 +14,7 @@
     <string name="edit_habit">编辑习惯</string>
     <string name="update_habit">保存更改</string>
     <string name="starter_habit_water">喝水</string>
+    <string name="starter_habit_suggestions">入门灵感</string>
     <string name="starter_habit_reading">阅读20页</string>
     <string name="starter_habit_movement">活动身体</string>
     <string name="starter_habit_journal">晚间日记</string>

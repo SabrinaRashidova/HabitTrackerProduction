@@ -55,6 +55,7 @@ internal fun TodayScreen(
     onHabitDelete: (String) -> Unit,
     onHabitEdit: (Habit) -> Unit,
     onAddHabit: () -> Unit,
+    onAddSuggestion: (Habit) -> Unit,
     onProfile: () -> Unit
 ) {
     val weekStart = LocalDate.now().with(java.time.DayOfWeek.MONDAY)
@@ -98,7 +99,7 @@ internal fun TodayScreen(
         if (habits.isEmpty()) {
             item {
                 if (hasHabitsInAccount) NoHabitsScheduledState()
-                else EmptyState(onAddHabit)
+                else EmptyState(onAddHabit, onAddSuggestion)
             }
         }
         itemsIndexed(habits, key = { _, habit -> habit.id }) { index, habit ->

@@ -8,7 +8,7 @@ import com.sabrina.habittrackerproduction.data.local.HabitDatabase
 import com.sabrina.habittrackerproduction.data.local.HabitEntity
 import com.sabrina.habittrackerproduction.data.local.HabitSyncStateEntity
 import com.sabrina.habittrackerproduction.domain.model.Habit
-import com.sabrina.habittrackerproduction.domain.model.starterHabits
+import com.sabrina.habittrackerproduction.domain.model.starterHabitSuggestions
 import com.sabrina.habittrackerproduction.domain.repository.HabitRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,20 +49,33 @@ class FirestoreRoomHabitRepository(
             syncScope.launch {
                 runCatching {
                     val current = dao.getForUser(userId).map { it.toHabit() }
-                    val cloudInitialized = snapshot.documents.any { it.id == SYNC_STATE_DOCUMENT }
+                    val syncDocument = snapshot.documents.firstOrNull { it.id == SYNC_STATE_DOCUMENT }
+                    val cloudInitialized = syncDocument != null
+                    val starterCleanupDone = (syncDocument?.getLong(STARTER_CLEANUP_VERSION_FIELD) ?: 0L) >= STARTER_CLEANUP_VERSION
                     val remoteDocuments = snapshot.documents.filter { it.id != SYNC_STATE_DOCUMENT }
                         .sortedBy { it.getLong("position") ?: Long.MAX_VALUE }
-                    val remoteHabits = remoteDocuments.mapNotNull { documentSnapshot -> documentSnapshot.toHabitOrNull() }
+                    val allRemoteHabits = remoteDocuments.mapNotNull { documentSnapshot -> documentSnapshot.toHabitOrNull() }
+                    // Older app versions stored these built-in ideas as real habits. They are
+                    // identifiable by their exact template values; user-created copies have a real start date.
+                    val removedStarterIds = allRemoteHabits
+                        .filter { it.isUntouchedBuiltInSuggestion() }
+                        .mapTo(mutableSetOf(), Habit::id)
+                    val remoteHabits = allRemoteHabits.filterNot { it.id in removedStarterIds }
+                    val localHabits = current.filterNot { it.isUntouchedBuiltInSuggestion() }
                     if (!cloudInitialized) {
-                        // First cloud sync: preserve habits already on this device, including legacy data.
-                        writeRemote(userId, current)
+                        // First cloud sync: preserve explicitly saved local habits, not old auto-seeded templates.
+                        if (localHabits != current) {
+                            database.withTransaction { dao.replaceForUser(userId, localHabits) }
+                        }
+                        writeRemote(userId, localHabits)
+                        if (removedStarterIds.isNotEmpty()) deleteLegacyStarterSeeds(userId, removedStarterIds)
                         return@runCatching
                     }
 
                     val state = dao.syncState(userId)
                     val reconciled = if (state?.importedLegacyData == true) {
                         val remoteIds = remoteHabits.mapTo(mutableSetOf(), Habit::id)
-                        remoteHabits + current.filter { it.id !in remoteIds }
+                        remoteHabits + localHabits.filter { it.id !in remoteIds }
                     } else {
                         remoteHabits
                     }
@@ -76,6 +89,8 @@ class FirestoreRoomHabitRepository(
                         val additions = reconciled.filter { it.id !in remoteIds }
                         writeRemote(userId, additions, startPosition = remoteHabits.size)
                     }
+                    if (removedStarterIds.isNotEmpty()) deleteLegacyStarterSeeds(userId, removedStarterIds)
+                    else if (!starterCleanupDone) markCloudInitialized(userId)
                 }.onFailure { failure ->
                     Log.e(TAG, "Could not reconcile local habits with Firestore", failure)
                 }
@@ -116,9 +131,14 @@ class FirestoreRoomHabitRepository(
         database.withTransaction {
             if (dao.syncState(userId) == null) {
                 val imported = legacyStore.loadIfPresent(userId)
-                dao.replaceForUser(userId, imported ?: starterHabits)
+                // Suggestions are not persisted until the user explicitly chooses one.
+                dao.replaceForUser(userId, imported.orEmpty())
                 dao.saveSyncState(HabitSyncStateEntity(userId, importedLegacyData = imported != null))
             }
+            // Remove exact default records created by older app builds, even if this device is offline.
+            val localHabits = dao.getForUser(userId).map { it.toHabit() }
+            val userHabits = localHabits.filterNot { it in starterHabitSuggestions }
+            if (userHabits != localHabits) dao.replaceForUser(userId, userHabits)
         }
     }
 
@@ -142,11 +162,25 @@ class FirestoreRoomHabitRepository(
 
     private fun markCloudInitialized(userId: String) {
         habitCollection(userId).document(SYNC_STATE_DOCUMENT)
-            .set(mapOf("initialized" to true))
+            .set(mapOf("initialized" to true, STARTER_CLEANUP_VERSION_FIELD to STARTER_CLEANUP_VERSION))
             .addOnFailureListener { error ->
                 Log.e(TAG, "Firestore could not queue sync metadata", error)
             }
     }
+
+    private fun deleteLegacyStarterSeeds(userId: String, ids: Set<String>) {
+        val batch = firestore.batch()
+        ids.forEach { id -> batch.delete(habitCollection(userId).document(id)) }
+        batch.set(
+            habitCollection(userId).document(SYNC_STATE_DOCUMENT),
+            mapOf("initialized" to true, STARTER_CLEANUP_VERSION_FIELD to STARTER_CLEANUP_VERSION)
+        )
+        batch.commit().addOnFailureListener { error ->
+            Log.e(TAG, "Firestore could not remove previously auto-added suggestions", error)
+        }
+    }
+
+    private fun Habit.isUntouchedBuiltInSuggestion(): Boolean = this in starterHabitSuggestions
 
     private fun Habit.toFirestoreDocument(position: Int): Map<String, Any> = mapOf(
         "position" to position,
@@ -215,5 +249,7 @@ class FirestoreRoomHabitRepository(
         const val USERS_COLLECTION = "users"
         const val HABIT_DATA_COLLECTION = "habitData"
         const val SYNC_STATE_DOCUMENT = "_sync"
+        const val STARTER_CLEANUP_VERSION_FIELD = "starterCleanupVersion"
+        const val STARTER_CLEANUP_VERSION = 1L
     }
 }

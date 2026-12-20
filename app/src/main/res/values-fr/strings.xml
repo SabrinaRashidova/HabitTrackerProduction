@@ -14,6 +14,7 @@
     <string name="edit_habit">Modifier l’habitude</string>
     <string name="update_habit">Enregistrer les modifications</string>
     <string name="starter_habit_water">Boire de l’eau</string>
+    <string name="starter_habit_suggestions">Quelques idées pour commencer</string>
     <string name="starter_habit_reading">Lire 20 pages</string>
     <string name="starter_habit_movement">Bouger</string>
     <string name="starter_habit_journal">Journal du soir</string>

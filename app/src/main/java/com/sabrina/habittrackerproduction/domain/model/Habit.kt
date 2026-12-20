@@ -18,7 +18,7 @@ data class Habit(
 fun Habit.isScheduledOn(date: LocalDate): Boolean =
     !date.isBefore(startDate) && date.dayOfWeek.value in days
 
-val starterHabits = listOf(
+val starterHabitSuggestions = listOf(
     Habit("water", "Drink water", "WELLNESS", "💧", 0xFF6487F5, "8 glasses", setOf(1, 2, 3, 4, 5, 6, 7)),
     Habit("reading", "Read 20 pages", "LEARNING", "📚", 0xFFB18AF5, "20 min", setOf(1, 2, 3, 4, 5, 6, 7)),
     Habit("move", "Move your body", "FITNESS", "🏃", 0xFFFF9C70, "30 min", setOf(1, 2, 3, 5, 6)),

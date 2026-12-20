@@ -90,6 +90,7 @@
     <string name="edit_habit">Odatni tahrirlash</string>
     <string name="update_habit">O‘zgarishlarni saqlash</string>
     <string name="starter_habit_water">Suv ichish</string>
+    <string name="starter_habit_suggestions">Boshlash uchun g‘oyalar</string>
     <string name="starter_habit_reading">20 bet o‘qish</string>
     <string name="starter_habit_movement">Harakat qilish</string>
     <string name="starter_habit_journal">Kechki kundalik</string>
