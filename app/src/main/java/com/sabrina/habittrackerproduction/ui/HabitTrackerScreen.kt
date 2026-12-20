@@ -1,6 +1,8 @@
 package com.sabrina.habittrackerproduction.ui
 
 import com.sabrina.habittrackerproduction.domain.model.Habit
+import com.sabrina.habittrackerproduction.ui.auth.AuthenticationMessage
+import com.sabrina.habittrackerproduction.ui.auth.toStringResource
 import com.sabrina.habittrackerproduction.domain.model.isScheduledOn
 import com.sabrina.habittrackerproduction.ui.components.HabitFormDialog
 import com.sabrina.habittrackerproduction.ui.screens.InsightsScreen
@@ -37,7 +39,13 @@ import com.sabrina.habittrackerproduction.R
 internal fun HabitTrackerScreen(
     viewModel: HabitTrackerViewModel,
     userEmail: String?,
+    userProviderIds: Set<String>,
+    accountIsSubmitting: Boolean,
+    accountMessage: AuthenticationMessage?,
+    accountMessageIsError: Boolean,
     onSignOut: () -> Unit,
+    onDeleteAccountWithPassword: (String) -> Unit,
+    onDeleteAccountWithGoogle: () -> Unit,
     languageTag: String,
     darkTheme: Boolean,
     onLanguageSelected: (String) -> Unit,
@@ -87,8 +95,14 @@ internal fun HabitTrackerScreen(
                 else -> ProfileScreen(
                     habits = habits,
                     email = userEmail,
+                    providerIds = userProviderIds,
+                    isSubmitting = accountIsSubmitting,
+                    accountMessage = accountMessage?.let { stringResource(it.toStringResource()) },
+                    messageIsError = accountMessageIsError,
                     onSignOut = onSignOut,
                     onOpenSettings = { showSettings = true },
+                    onDeleteWithPassword = onDeleteAccountWithPassword,
+                    onDeleteWithGoogle = onDeleteAccountWithGoogle,
                     modifier = Modifier.fillMaxSize()
                 )
             }

@@ -318,6 +318,7 @@ internal fun AuthenticationMessage.toStringResource(): Int = when (this) {
     AuthenticationMessage.GoogleSignInFailed -> R.string.google_sign_in_failed
     AuthenticationMessage.EmailNotVerified -> R.string.email_not_verified
     AuthenticationMessage.EmailVerificationSent -> R.string.email_verification_sent
+    AuthenticationMessage.ReauthenticateRequired -> R.string.reauthenticate_required
 }
 
 @Composable

@@ -21,7 +21,7 @@ class FirebaseAuthenticationRepository(
     override val authState: Flow<AuthUser?> = callbackFlow {
         val listener = FirebaseAuth.AuthStateListener { auth ->
             trySend(auth.currentUser?.let { user ->
-                AuthUser(user.uid, user.email, user.displayName, user.isEmailVerified)
+                AuthUser(user.uid, user.email, user.displayName, user.isEmailVerified, user.providerData.map { it.providerId }.toSet())
             })
         }
         firebaseAuth.addAuthStateListener(listener)
@@ -51,6 +51,22 @@ class FirebaseAuthenticationRepository(
         return firebaseAuth.currentUser.toAuthUser()
     }
 
+    override suspend fun reauthenticateWithEmail(password: String) {
+        val user = firebaseAuth.currentUser ?: error("There is no signed-in account.")
+        val email = user.email ?: error("This account does not have an email address.")
+        user.reauthenticate(com.google.firebase.auth.EmailAuthProvider.getCredential(email, password)).await()
+    }
+
+    override suspend fun reauthenticateWithGoogleIdToken(idToken: String) {
+        val user = firebaseAuth.currentUser ?: error("There is no signed-in account.")
+        user.reauthenticate(GoogleAuthProvider.getCredential(idToken, null)).await()
+    }
+
+    override suspend fun deleteCurrentAccount() {
+        val user = firebaseAuth.currentUser ?: error("There is no signed-in account.")
+        user.delete().await()
+    }
+
     override suspend fun sendPasswordReset(email: String) {
         firebaseAuth.sendPasswordResetEmail(email).await()
     }
@@ -64,7 +80,7 @@ class FirebaseAuthenticationRepository(
     override fun signOut() = firebaseAuth.signOut()
 
     private fun com.google.firebase.auth.FirebaseUser?.toAuthUser(): AuthUser =
-        this?.let { AuthUser(uid, email, displayName, isEmailVerified) }
+        this?.let { AuthUser(uid, email, displayName, isEmailVerified, providerData.map { profile -> profile.providerId }.toSet()) }
             ?: error("Firebase completed authentication without an active user.")
 }
 
@@ -89,6 +105,7 @@ private fun Throwable.toAuthenticationException(): Throwable {
         "ERROR_EMAIL_ALREADY_IN_USE" -> AuthenticationFailure.EMAIL_IN_USE
         "ERROR_WEAK_PASSWORD" -> AuthenticationFailure.WEAK_PASSWORD
         "ERROR_WRONG_PASSWORD", "ERROR_USER_NOT_FOUND", "ERROR_INVALID_CREDENTIAL" -> AuthenticationFailure.INVALID_CREDENTIALS
+        "ERROR_REQUIRES_RECENT_LOGIN" -> AuthenticationFailure.REQUIRES_RECENT_LOGIN
         "ERROR_NETWORK_REQUEST_FAILED" -> AuthenticationFailure.NETWORK
         "ERROR_TOO_MANY_REQUESTS" -> AuthenticationFailure.RATE_LIMITED
         else -> AuthenticationFailure.UNKNOWN

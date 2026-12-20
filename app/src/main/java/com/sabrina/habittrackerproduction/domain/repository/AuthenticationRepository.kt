@@ -10,6 +10,9 @@ interface AuthenticationRepository {
     suspend fun createAccount(email: String, password: String): AuthUser
     suspend fun resendEmailVerification()
     suspend fun refreshCurrentUser(): AuthUser?
+    suspend fun reauthenticateWithEmail(password: String)
+    suspend fun reauthenticateWithGoogleIdToken(idToken: String)
+    suspend fun deleteCurrentAccount()
     suspend fun sendPasswordReset(email: String)
     suspend fun signInWithGoogleIdToken(idToken: String): AuthUser
     fun signOut()

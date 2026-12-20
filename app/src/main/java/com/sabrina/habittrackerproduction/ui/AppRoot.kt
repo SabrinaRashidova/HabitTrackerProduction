@@ -142,7 +142,35 @@ internal fun HabitTrackerRoot(
                 HabitTrackerScreen(
                     viewModel = habitTrackerViewModel,
                     userEmail = it.email,
+                    userProviderIds = it.providerIds,
+                    accountIsSubmitting = authState.isSubmitting,
+                    accountMessage = authState.message,
+                    accountMessageIsError = authState.messageIsError,
                     onSignOut = authenticationViewModel::signOut,
+                    onDeleteAccountWithPassword = authenticationViewModel::deleteAccountWithPassword,
+                    onDeleteAccountWithGoogle = {
+                        coroutineScope.launch {
+                            try {
+                                val googleOption = GetGoogleIdOption.Builder()
+                                    .setFilterByAuthorizedAccounts(false)
+                                    .setServerClientId(googleServerClientId)
+                                    .build()
+                                val request = GetCredentialRequest.Builder().addCredentialOption(googleOption).build()
+                                val result = credentialManager.getCredential(context.findActivity() ?: context, request)
+                                val credential = result.credential
+                                if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                                    authenticationViewModel.deleteAccountWithGoogleIdToken(
+                                        GoogleIdTokenCredential.createFrom(credential.data).idToken
+                                    )
+                                } else authenticationViewModel.showMessage(AuthenticationMessage.GoogleCredentialInvalid)
+                            } catch (_: GetCredentialCancellationException) {
+                                // The user cancelled; keep the confirmation dialog open.
+                            } catch (error: Exception) {
+                                Log.e("HabitTrackerAuth", "Google reauthentication for account deletion failed", error)
+                                authenticationViewModel.showMessage(AuthenticationMessage.GoogleSignInFailed)
+                            }
+                        }
+                    },
                     languageTag = settings.languageTag,
                     darkTheme = settings.darkTheme,
                     onLanguageSelected = onLanguageSelected,

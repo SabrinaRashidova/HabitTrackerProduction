@@ -4,5 +4,6 @@ data class AuthUser(
     val id: String,
     val email: String?,
     val displayName: String?,
-    val emailVerified: Boolean = false
+    val emailVerified: Boolean = false,
+    val providerIds: Set<String> = emptySet()
 )

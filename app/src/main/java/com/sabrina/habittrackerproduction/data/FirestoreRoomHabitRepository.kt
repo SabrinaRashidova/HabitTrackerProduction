@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.room.withTransaction
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.android.gms.tasks.Task
 import com.sabrina.habittrackerproduction.data.local.HabitDatabase
 import com.sabrina.habittrackerproduction.data.local.HabitEntity
 import com.sabrina.habittrackerproduction.data.local.HabitSyncStateEntity
@@ -18,7 +19,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /** Room is the immediate local source; Firestore mirrors the signed-in user's complete habit state. */
 class FirestoreRoomHabitRepository(
@@ -125,6 +129,23 @@ class FirestoreRoomHabitRepository(
             if (existingById[habit.id] != habit) writeRemote(userId, habit, index)
         }
         markCloudInitialized(userId)
+    }
+
+    override suspend fun deleteUserData(userId: String) {
+        val collection = habitCollection(userId)
+        withContext(Dispatchers.IO) {
+            database.withTransaction {
+                dao.deleteForUser(userId)
+                dao.deleteSyncStateForUser(userId)
+            }
+            legacyStore.deleteForUser(userId)
+        }
+        val documents = collection.get().awaitResult().documents
+        documents.chunked(400).forEach { page ->
+            val batch = firestore.batch()
+            page.forEach { batch.delete(it.reference) }
+            batch.commit().awaitResult()
+        }
     }
 
     private suspend fun initializeLocalCache(userId: String) = withContext(Dispatchers.IO) {
@@ -251,5 +272,13 @@ class FirestoreRoomHabitRepository(
         const val SYNC_STATE_DOCUMENT = "_sync"
         const val STARTER_CLEANUP_VERSION_FIELD = "starterCleanupVersion"
         const val STARTER_CLEANUP_VERSION = 1L
+    }
+}
+
+private suspend fun <T> Task<T>.awaitResult(): T = suspendCancellableCoroutine { continuation ->
+    addOnCompleteListener { task ->
+        if (!continuation.isActive) return@addOnCompleteListener
+        if (task.isSuccessful) continuation.resume(task.result)
+        else continuation.resumeWithException(task.exception ?: IllegalStateException("Firebase operation failed."))
     }
 }

@@ -25,4 +25,7 @@ interface HabitDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveSyncState(state: HabitSyncStateEntity)
+
+    @Query("DELETE FROM habit_sync_state WHERE userId = :userId")
+    suspend fun deleteSyncStateForUser(userId: String)
 }

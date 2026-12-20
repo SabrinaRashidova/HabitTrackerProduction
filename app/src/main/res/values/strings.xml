@@ -16,6 +16,13 @@
     <string name="password">Password</string>
     <string name="create_app_password">Create a password for this app</string>
     <string name="confirm_app_password">Confirm your app password</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_policy_body">Day by Day collects your email address, Firebase account ID and profile name when you sign in. Habits you create, including names, categories, schedules, reminders and completion history, are stored in Firebase Firestore and cached on this device with Room so they can sync across your devices.\n\nFirebase Analytics may process app events, app-instance identifiers, device and operating-system information, and the Android advertising identifier where available to measure app use. Firebase Authentication, Firestore and Google Sign-In process data to provide account access and synchronization. The app does not display ads or sell personal information.\n\nWe use this information to authenticate you, save and sync your habits, and measure app usage. Data is transmitted over encrypted connections.\n\nYou can delete your account in the app’s profile. This removes your Firebase account, synced habit documents and this device’s local habit cache. Web deletion requests remove the server-side account and habit documents, but cannot clear local caches on devices the app cannot reach. Firebase Analytics event retention may follow the Firebase project settings separately from account deletion.\n\nFor privacy questions or deletion help, contact: rashidovasabrina2@gmail.com.\n\nPolicy effective date: December 20, 2026.</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_account_confirmation">This permanently deletes your account and synced habit history. You’ll need to confirm your identity before deletion. This cannot be undone.</string>
+    <string name="reauthenticate_google_delete">Verify with Google and delete</string>
+    <string name="reauthenticate_required">Please enter your current password or verify with Google to delete your account.</string>
+    <string name="close">Close</string>
     <string name="confirm_password">Confirm password</string>
     <string name="show">Show</string>
     <string name="hide">Hide</string>

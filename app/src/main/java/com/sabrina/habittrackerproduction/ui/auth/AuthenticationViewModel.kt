@@ -7,6 +7,7 @@ import com.sabrina.habittrackerproduction.domain.model.AuthUser
 import com.sabrina.habittrackerproduction.domain.model.AuthenticationException
 import com.sabrina.habittrackerproduction.domain.model.AuthenticationFailure
 import com.sabrina.habittrackerproduction.domain.repository.AuthenticationRepository
+import com.sabrina.habittrackerproduction.domain.usecase.account.DeleteAccount
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +26,8 @@ data class AuthenticationUiState(
 
 @HiltViewModel
 class AuthenticationViewModel @Inject constructor(
-    private val repository: AuthenticationRepository
+    private val repository: AuthenticationRepository,
+    private val deleteAccountUseCase: DeleteAccount
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AuthenticationUiState())
     val uiState: StateFlow<AuthenticationUiState> = _uiState.asStateFlow()
@@ -108,6 +110,20 @@ class AuthenticationViewModel @Inject constructor(
 
     fun signOut() = repository.signOut()
 
+    fun deleteAccountWithPassword(password: String) = deleteAccount(password = password)
+
+    fun deleteAccountWithGoogleIdToken(idToken: String) = deleteAccount(googleIdToken = idToken)
+
+    private fun deleteAccount(password: String? = null, googleIdToken: String? = null) {
+        val userId = _uiState.value.user?.id ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSubmitting = true, message = null, messageIsError = true) }
+            runCatching { deleteAccountUseCase(userId, password, googleIdToken) }
+                .onSuccess { _uiState.update { it.copy(isSubmitting = false, user = null) } }
+                .onFailure { error -> _uiState.update { it.copy(isSubmitting = false, message = error.toUiMessage(), messageIsError = true) } }
+        }
+    }
+
     private fun authenticate(action: suspend () -> AuthUser) {
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, message = null, messageIsError = true) }
@@ -122,6 +138,7 @@ class AuthenticationViewModel @Inject constructor(
         AuthenticationFailure.EMAIL_IN_USE -> AuthenticationMessage.EmailAlreadyInUse
         AuthenticationFailure.WEAK_PASSWORD -> AuthenticationMessage.WeakPassword
         AuthenticationFailure.INVALID_CREDENTIALS -> AuthenticationMessage.InvalidCredentials
+        AuthenticationFailure.REQUIRES_RECENT_LOGIN -> AuthenticationMessage.ReauthenticateRequired
         AuthenticationFailure.NETWORK -> AuthenticationMessage.NetworkError
         AuthenticationFailure.RATE_LIMITED -> AuthenticationMessage.RateLimited
         AuthenticationFailure.UNKNOWN, null -> AuthenticationMessage.UnknownError
@@ -132,5 +149,6 @@ enum class AuthenticationMessage {
     PasswordTooShort, PasswordsMismatch, EnterEmailFirst, PasswordResetSent,
     InvalidEmail, EmailAlreadyInUse, WeakPassword, InvalidCredentials, NetworkError,
     RateLimited, UnknownError, GoogleCredentialInvalid, GoogleNoAccount,
-    GoogleServicesUnavailable, GoogleSignInFailed, EmailNotVerified, EmailVerificationSent
+    GoogleServicesUnavailable, GoogleSignInFailed, EmailNotVerified, EmailVerificationSent,
+    ReauthenticateRequired
 }

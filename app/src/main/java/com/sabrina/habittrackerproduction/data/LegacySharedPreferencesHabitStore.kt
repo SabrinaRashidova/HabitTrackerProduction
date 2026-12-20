@@ -19,6 +19,10 @@ class LegacySharedPreferencesHabitStore(context: Context) {
         return migratedHabits
     }
 
+    fun deleteForUser(userId: String) {
+        preferences.edit { remove("habits_$userId") }
+    }
+
     private companion object {
         const val LEGACY_HABITS_KEY = "habits"
     }
