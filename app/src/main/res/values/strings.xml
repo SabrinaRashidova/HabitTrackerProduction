@@ -91,6 +91,7 @@
     <string name="update_habit">Save changes</string>
     <string name="starter_habit_water">Drink water</string>
     <string name="starter_habit_suggestions">Ideas to get started</string>
+    <string name="add_habit_button">Add habit</string>
     <string name="starter_habit_reading">Read 20 pages</string>
     <string name="starter_habit_movement">Move your body</string>
     <string name="starter_habit_journal">Evening journal</string>

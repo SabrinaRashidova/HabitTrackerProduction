@@ -15,6 +15,7 @@
     <string name="update_habit">Guardar cambios</string>
     <string name="starter_habit_water">Beber agua</string>
     <string name="starter_habit_suggestions">Ideas para empezar</string>
+    <string name="add_habit_button">Añadir hábito</string>
     <string name="starter_habit_reading">Leer 20 páginas</string>
     <string name="starter_habit_movement">Mover el cuerpo</string>
     <string name="starter_habit_journal">Diario nocturno</string>

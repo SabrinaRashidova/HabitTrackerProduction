@@ -261,7 +261,20 @@ private fun HabitSuggestionRow(habit: Habit, onAdd: () -> Unit) {
             color = HabitColors.ink,
             maxLines = 1
         )
-        Text(stringResource(R.string.add), color = HabitColors.green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = HabitColors.green,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            shadowElevation = 2.dp
+        ) {
+            Text(
+                stringResource(R.string.add),
+                modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+        }
     }
 }
 

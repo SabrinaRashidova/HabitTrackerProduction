@@ -239,6 +239,20 @@ private fun HabitListHeader(date: LocalDate, onAddHabit: () -> Unit) {
                 Text(stringResource(R.string.check_ins_only_today), fontSize = 12.sp, color = HabitColors.muted)
             }
         }
-        TextButton(onClick = onAddHabit) { Text(stringResource(R.string.add), color = HabitColors.green, fontWeight = FontWeight.SemiBold) }
+        TextButton(
+            onClick = onAddHabit,
+            shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = 9.dp, vertical = 5.dp),
+            colors = ButtonDefaults.textButtonColors(contentColor = HabitColors.green)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Surface(Modifier.size(28.dp), shape = CircleShape, color = HabitColors.green, contentColor = MaterialTheme.colorScheme.onPrimary) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("+", modifier = Modifier.offset(y = (-1).dp), fontWeight = FontWeight.Medium, fontSize = 18.sp, lineHeight = 18.sp)
+                    }
+                }
+                Text(stringResource(R.string.add_habit_button), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
+        }
     }
 }
