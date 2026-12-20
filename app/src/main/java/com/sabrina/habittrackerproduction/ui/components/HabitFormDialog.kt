@@ -32,6 +32,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 import androidx.compose.ui.res.stringResource
 import com.sabrina.habittrackerproduction.R
+import com.sabrina.habittrackerproduction.ui.animation.StaggeredEntrance
 
 @Composable
 internal fun HabitFormDialog(
@@ -55,12 +56,13 @@ internal fun HabitFormDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                OutlinedTextField(
+                StaggeredEntrance(0, modifier = Modifier.fillMaxWidth()) { OutlinedTextField(
                     value = name,
                     onValueChange = {
                         name = it
                         onNameChanged()
                     },
+                    modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.habit_name)) },
                     placeholder = { Text(stringResource(R.string.habit_name_example)) },
                     singleLine = true,
@@ -70,9 +72,11 @@ internal fun HabitFormDialog(
                     } else {
                         null
                     }
-                )
-                OutlinedTextField(value = reminder, onValueChange = { reminder = it }, label = { Text(stringResource(R.string.daily_goal)) }, singleLine = true)
-                Text(stringResource(R.string.category), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = HabitColors.muted, letterSpacing = 1.sp)
+                ) }
+                StaggeredEntrance(1, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedTextField(value = reminder, onValueChange = { reminder = it }, label = { Text(stringResource(R.string.daily_goal)) }, singleLine = true)
+                }
+                StaggeredEntrance(2) { Text(stringResource(R.string.category), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = HabitColors.muted, letterSpacing = 1.sp) }
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -56,10 +57,15 @@ internal fun HabitCard(
         animationSpec = tween(280),
         label = "habit-card-color"
     )
+    val cardCorner by animateDpAsState(
+        targetValue = if (checked) 30.dp else 22.dp,
+        animationSpec = spring(dampingRatio = .52f, stiffness = 300f),
+        label = "habit-card-liquid-corner"
+    )
     var menuExpanded by remember(habit.id) { mutableStateOf(false) }
     var confirmDelete by remember(habit.id) { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().scale(scale).animateContentSize().clip(RoundedCornerShape(22.dp))
+        Modifier.fillMaxWidth().scale(scale).animateContentSize().clip(RoundedCornerShape(cardCorner))
             .background(cardColor)
             .then(
                 if (canToggleCompletion && onToggle != null) {

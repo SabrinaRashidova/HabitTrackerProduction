@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sabrina.habittrackerproduction.R
 import com.sabrina.habittrackerproduction.ui.theme.HabitColors
+import com.sabrina.habittrackerproduction.ui.animation.StaggeredEntrance
 
 @Composable
 internal fun LanguageSelector(
@@ -84,11 +85,11 @@ internal fun SettingsSheet(
             Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            StaggeredEntrance(0) { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.settings), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
                 Text(stringResource(R.string.settings_subtitle), fontSize = 14.sp, color = HabitColors.muted)
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            } }
+            StaggeredEntrance(1) { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.appearance), fontWeight = FontWeight.SemiBold, color = HabitColors.ink)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -97,16 +98,16 @@ internal fun SettingsSheet(
                     }
                     Switch(checked = darkTheme, onCheckedChange = onDarkThemeChanged)
                 }
-            }
-            LanguageSelector(
+            } }
+            StaggeredEntrance(2) { LanguageSelector(
                 selectedTag = languageTag,
                 onSelected = onLanguageSelected,
                 modifier = Modifier.fillMaxWidth()
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            ) }
+            StaggeredEntrance(3) { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.about), fontWeight = FontWeight.SemiBold, color = HabitColors.ink)
                 Text(stringResource(R.string.about_description), fontSize = 13.sp, color = HabitColors.muted)
-            }
+            } }
         }
     }
 }

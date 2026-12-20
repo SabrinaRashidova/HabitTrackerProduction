@@ -4,10 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -19,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -35,6 +33,7 @@ import com.sabrina.habittrackerproduction.ui.components.HabitCard
 import com.sabrina.habittrackerproduction.ui.components.TopBar
 import com.sabrina.habittrackerproduction.ui.components.WeekPicker
 import com.sabrina.habittrackerproduction.ui.theme.HabitColors
+import com.sabrina.habittrackerproduction.ui.animation.StaggeredEntrance
 import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.sin
@@ -60,6 +59,7 @@ internal fun TodayScreen(
 ) {
     val weekStart = LocalDate.now().with(java.time.DayOfWeek.MONDAY)
     var showCalendar by rememberSaveable { mutableStateOf(false) }
+    val listState = rememberLazyListState()
     var celebrationId by remember { mutableIntStateOf(0) }
     var previousCompleted by remember { mutableIntStateOf(completed) }
     LaunchedEffect(selectedDate, completed) {
@@ -69,13 +69,20 @@ internal fun TodayScreen(
     Box(modifier) {
       LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = listState,
         contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp)
       ) {
-        item { TopBar(onProfile) }
-        item { GreetingBlock(selectedDate, progress, completed, habits.size) }
+        item { StaggeredEntrance(0) { TopBar(onProfile) } }
         item {
-            WeekPicker(
+            StaggeredEntrance(1, modifier = Modifier.graphicsLayer {
+                // Move the hero more slowly than the list for a subtle depth effect.
+                val greetingOffset = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == 1 }?.offset ?: 0
+                translationY = -greetingOffset * .14f
+            }) { GreetingBlock(selectedDate, progress, completed, habits.size) }
+        }
+        item {
+            StaggeredEntrance(2) { WeekPicker(
                 start = selectedDate.with(java.time.DayOfWeek.MONDAY),
                 selected = selectedDate,
                 canMoveForward = selectedDate.with(java.time.DayOfWeek.MONDAY).isBefore(weekStart),
@@ -84,10 +91,10 @@ internal fun TodayScreen(
                 onNextWeek = { onDateSelected(minOf(selectedDate.plusWeeks(1), LocalDate.now())) },
                 onOpenCalendar = { showCalendar = true },
                 onGoToToday = { onDateSelected(LocalDate.now()) }
-            )
+            ) }
         }
-        item { FocusCard() }
-        item { HabitListHeader(selectedDate, onAddHabit) }
+        item { StaggeredEntrance(3) { FocusCard() } }
+        item { StaggeredEntrance(4) { HabitListHeader(selectedDate, onAddHabit) } }
         if (habits.isEmpty()) {
             item {
                 if (hasHabitsInAccount) NoHabitsScheduledState()
@@ -95,12 +102,7 @@ internal fun TodayScreen(
             }
         }
         itemsIndexed(habits, key = { _, habit -> habit.id }) { index, habit ->
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(tween(360, delayMillis = (index * 90).coerceAtMost(540))) +
-                    slideInVertically(tween(430, delayMillis = (index * 90).coerceAtMost(540))) { it / 3 } +
-                    scaleIn(animationSpec = tween(430, delayMillis = (index * 90).coerceAtMost(540)), initialScale = .9f)
-            ) {
+            StaggeredEntrance(index + 5) {
                 HabitCard(
                     habit = habit,
                     checked = selectedDate.toString() in habit.completions,

@@ -3,6 +3,8 @@ package com.sabrina.habittrackerproduction.ui.components
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -16,6 +18,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -25,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
@@ -35,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import com.sabrina.habittrackerproduction.R
 import com.sabrina.habittrackerproduction.ui.theme.HabitColors
@@ -53,10 +58,10 @@ internal fun TopBar(onProfile: () -> Unit) {
 }
 
 @Composable
-internal fun GreetingBlock(date: LocalDate, progress: Float, completed: Int, total: Int) {
+internal fun GreetingBlock(date: LocalDate, progress: Float, completed: Int, total: Int, modifier: Modifier = Modifier) {
     val appLocale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     val animated by animateFloatAsState(progress, label = "daily-progress")
-    Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(9.dp)) {
         val dateFormatter = remember(appLocale) {
             java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d", appLocale)
         }
@@ -137,27 +142,59 @@ internal fun WeekPicker(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        (0..6).forEach { offset ->
-            val date = start.plusDays(offset.toLong())
-            val active = date == selected
-            val selectionColor by animateColorAsState(
-                targetValue = if (active) HabitColors.green else Color.Transparent,
-                animationSpec = tween(220),
-                label = "calendar-selection-$date"
+        val selectedIndex = (selected.dayOfWeek.value - 1).coerceIn(0, 6)
+        BoxWithConstraints(Modifier.fillMaxWidth().height(78.dp)) {
+            val cellWidth = maxWidth / 7
+            val indicatorX by animateDpAsState(
+                targetValue = cellWidth * selectedIndex,
+                animationSpec = spring(dampingRatio = .72f, stiffness = 240f),
+                label = "liquid-week-indicator-position"
             )
-            val selectionScale by animateFloatAsState(
-                targetValue = if (active) 1.04f else 1f,
-                animationSpec = spring(dampingRatio = .55f, stiffness = 500f),
-                label = "calendar-scale-$date"
-            )
-            Column(Modifier.width(42.dp).scale(selectionScale).clip(RoundedCornerShape(18.dp)).background(selectionColor)
-                .clickable { onSelect(date) }.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(date.dayOfWeek.getDisplayName(TextStyle.SHORT, appLocale), fontSize = 11.sp, color = if (active) Color.White.copy(alpha = .75f) else HabitColors.muted, fontWeight = FontWeight.Medium, maxLines = 1)
-                Text(date.dayOfMonth.toString(), fontSize = 14.sp, color = if (active) Color.White else HabitColors.ink, fontWeight = FontWeight.Bold)
-                Box(Modifier.size(4.dp).clip(CircleShape).background(if (date == LocalDate.now() && !active) HabitColors.gold else if (active) Color.White.copy(alpha = .8f) else Color.Transparent))
+            val liquidX = remember { Animatable(1f) }
+            val liquidY = remember { Animatable(1f) }
+            var previousDate by remember { mutableStateOf<LocalDate?>(null) }
+            LaunchedEffect(selected) {
+                if (previousDate != null) {
+                    launch {
+                        liquidX.snapTo(.72f)
+                        liquidX.animateTo(1.18f, spring(dampingRatio = .42f, stiffness = 360f))
+                        liquidX.animateTo(1f, spring(dampingRatio = .58f, stiffness = 430f))
+                    }
+                    launch {
+                        liquidY.snapTo(1.08f)
+                        liquidY.animateTo(.91f, spring(dampingRatio = .45f, stiffness = 360f))
+                        liquidY.animateTo(1f, spring(dampingRatio = .58f, stiffness = 430f))
+                    }
+                }
+                previousDate = selected
             }
-        }
+            Box(
+                Modifier.offset { IntOffset(indicatorX.roundToPx(), 0) }.width(cellWidth).fillMaxHeight()
+                    .graphicsLayer { scaleX = liquidX.value; scaleY = liquidY.value }
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(HabitColors.green)
+            )
+            Row(Modifier.fillMaxSize()) {
+                (0..6).forEach { offset ->
+                    val date = start.plusDays(offset.toLong())
+                    val active = date == selected
+                    val dayColor by animateColorAsState(
+                        targetValue = if (active) Color.White else HabitColors.ink,
+                        animationSpec = tween(240),
+                        label = "week-day-ink-$date"
+                    )
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp))
+                            .clickable { onSelect(date) }.padding(vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Text(date.dayOfWeek.getDisplayName(TextStyle.SHORT, appLocale), fontSize = 11.sp, color = if (active) Color.White.copy(alpha = .75f) else HabitColors.muted, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Text(date.dayOfMonth.toString(), fontSize = 14.sp, color = dayColor, fontWeight = FontWeight.Bold)
+                        Box(Modifier.size(4.dp).clip(CircleShape).background(if (date == LocalDate.now() && !active) HabitColors.gold else if (active) Color.White.copy(alpha = .8f) else Color.Transparent))
+                    }
+                }
+            }
         }
     }
 }

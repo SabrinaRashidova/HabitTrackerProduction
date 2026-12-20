@@ -64,6 +64,8 @@ import com.sabrina.habittrackerproduction.ui.theme.HabitColors
 import com.sabrina.habittrackerproduction.ui.settings.LanguageSelector
 import androidx.compose.ui.res.stringResource
 import com.sabrina.habittrackerproduction.R
+import com.sabrina.habittrackerproduction.ui.animation.ShimmerPlaceholder
+import com.sabrina.habittrackerproduction.ui.animation.StaggeredEntrance
 import kotlinx.coroutines.launch
 
 @Composable
@@ -131,6 +133,7 @@ internal fun AuthenticationScreen(
         }
         Spacer(Modifier.height(28.dp))
 
+        StaggeredEntrance(0) {
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
@@ -139,7 +142,9 @@ internal fun AuthenticationScreen(
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next)
         )
+        }
         Spacer(Modifier.height(12.dp))
+        StaggeredEntrance(1) {
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
@@ -154,6 +159,7 @@ internal fun AuthenticationScreen(
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = if (state.isSignUp) ImeAction.Next else ImeAction.Done)
         )
+        }
 
         AnimatedVisibility(visible = state.isSignUp, enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 3 }, exit = fadeOut(tween(100)) + slideOutVertically(tween(140)) { -it / 5 }) {
             Spacer(Modifier.height(12.dp))
@@ -185,6 +191,7 @@ internal fun AuthenticationScreen(
             )
         }
 
+        StaggeredEntrance(2, modifier = Modifier.fillMaxWidth()) {
         Button(
             onClick = {
                 if (state.isSignUp) onCreateAccount(email, password, confirmPassword)
@@ -198,13 +205,17 @@ internal fun AuthenticationScreen(
             if (state.isSubmitting) CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
             else Text(stringResource(if (state.isSignUp) R.string.create_account else R.string.sign_in), fontWeight = FontWeight.SemiBold)
         }
+        }
 
+        StaggeredEntrance(3, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(Modifier.weight(1f).height(1.dp), color = MaterialTheme.colorScheme.outlineVariant) {}
             Text(stringResource(R.string.or_continue_with), fontSize = 12.sp, color = HabitColors.muted)
             Surface(Modifier.weight(1f).height(1.dp), color = MaterialTheme.colorScheme.outlineVariant) {}
         }
+        }
 
+        StaggeredEntrance(4, modifier = Modifier.fillMaxWidth()) {
         Button(
             onClick = onGoogleSignIn,
             modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -215,13 +226,16 @@ internal fun AuthenticationScreen(
             Text("G", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4285F4))
             Text(stringResource(R.string.continue_with_google), fontWeight = FontWeight.SemiBold)
         }
+        }
 
         Spacer(Modifier.height(12.dp))
+        StaggeredEntrance(5) {
         TextButton(onClick = { onToggleMode(!state.isSignUp) }, enabled = !state.isSubmitting) {
             Text(
                 stringResource(if (state.isSignUp) R.string.already_have_account else R.string.new_here_create_account),
                 color = HabitColors.green
             )
+        }
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -297,7 +311,22 @@ private fun AuthenticationMessage.toStringResource(): Int = when (this) {
 
 @Composable
 internal fun AuthenticationLoading() {
-    Box(Modifier.fillMaxSize().background(HabitColors.canvas), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = HabitColors.green)
+    Column(
+        Modifier.fillMaxSize().background(HabitColors.canvas).padding(horizontal = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(Modifier.size(72.dp).background(HabitColors.green, RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
+            Text("✦", color = HabitColors.gold, fontSize = 38.sp)
+        }
+        Spacer(Modifier.height(30.dp))
+        ShimmerPlaceholder(Modifier.fillMaxWidth(.62f).height(20.dp))
+        Spacer(Modifier.height(12.dp))
+        ShimmerPlaceholder(Modifier.fillMaxWidth(.86f).height(14.dp))
+        Spacer(Modifier.height(34.dp))
+        repeat(3) { index ->
+            ShimmerPlaceholder(Modifier.fillMaxWidth().height(64.dp), RoundedCornerShape(18.dp))
+            if (index < 2) Spacer(Modifier.height(14.dp))
+        }
     }
 }

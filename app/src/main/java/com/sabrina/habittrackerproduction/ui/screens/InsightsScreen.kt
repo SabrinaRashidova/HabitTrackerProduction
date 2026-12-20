@@ -30,6 +30,7 @@ import java.text.NumberFormat
 import java.util.Locale
 import androidx.compose.ui.res.stringResource
 import com.sabrina.habittrackerproduction.R
+import com.sabrina.habittrackerproduction.ui.animation.StaggeredEntrance
 
 @Composable
 internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) {
@@ -39,14 +40,17 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
     val completed = habits.sumOf { it.completions.size }
     val best = habits.maxByOrNull { it.completions.size }
     LazyColumn(modifier.padding(horizontal = 22.dp), contentPadding = PaddingValues(top = 32.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        item { Text(stringResource(R.string.your_progress), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink); Text(stringResource(R.string.small_steps_seen_over_time), fontSize = 14.sp, color = HabitColors.muted) }
+        item { StaggeredEntrance(0) { Column { Text(stringResource(R.string.your_progress), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink); Text(stringResource(R.string.small_steps_seen_over_time), fontSize = 14.sp, color = HabitColors.muted) } } }
         item {
+            StaggeredEntrance(1) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard("$completed", stringResource(R.string.total_check_ins), "✦", Modifier.weight(1f))
                 StatCard("${habits.size}", stringResource(R.string.active_habits), "🌱", Modifier.weight(1f))
             }
+            }
         }
         item {
+            StaggeredEntrance(2) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(if (period == "Week") R.string.last_7_days else R.string.this_month), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink)
@@ -111,10 +115,11 @@ internal fun InsightsScreen(habits: List<Habit>, modifier: Modifier = Modifier) 
                     }
                 }
             }
+            }
         }
-        item { Text(stringResource(R.string.your_strongest_habit), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink) }
+        item { StaggeredEntrance(3) { Text(stringResource(R.string.your_strongest_habit), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = HabitColors.ink) } }
         if (best != null) item {
-            HabitCard(habit = best, checked = false, canToggleCompletion = false, onToggle = null)
+            StaggeredEntrance(4) { HabitCard(habit = best, checked = false, canToggleCompletion = false, onToggle = null) }
         }
     }
 }
