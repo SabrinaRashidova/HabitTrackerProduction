@@ -30,6 +30,9 @@
     <string name="use_another_account">Utiliser un autre compte</string>
     <string name="email_not_verified">Nous n’avons pas encore reçu la confirmation. Vérifiez votre boîte mail ou renvoyez l’e-mail.</string>
     <string name="email_verification_sent">E-mail de vérification envoyé.</string>
+    <string name="habit_icon">ICÔNE DE L’HABITUDE</string>
+    <string name="choose_habit_icon">Choisir une icône</string>
+    <string name="select_habit_icon">Choisir l’icône %1$s</string>
     <string name="create_app_password">Créez un mot de passe pour l’application</string>
     <string name="confirm_app_password">Confirmez le mot de passe de l’application</string>
 </resources>

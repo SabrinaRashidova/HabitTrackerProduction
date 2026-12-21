@@ -32,6 +32,9 @@
     <string name="use_another_account">Использовать другой аккаунт</string>
     <string name="email_not_verified">Подтверждение пока не получено. Проверьте почту или отправьте письмо ещё раз.</string>
     <string name="email_verification_sent">Письмо для подтверждения отправлено.</string>
+    <string name="habit_icon">ЗНАЧОК ПРИВЫЧКИ</string>
+    <string name="choose_habit_icon">Выбрать значок</string>
+    <string name="select_habit_icon">Выбрать значок привычки %1$s</string>
     <string name="create_app_password">Создайте пароль для приложения</string>
     <string name="confirm_app_password">Подтвердите пароль приложения</string>
 </resources>

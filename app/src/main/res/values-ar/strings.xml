@@ -34,6 +34,9 @@
     <string name="use_another_account">استخدام حساب آخر</string>
     <string name="email_not_verified">لم يصلنا التأكيد بعد. تحقق من بريدك أو أعد إرسال الرسالة.</string>
     <string name="email_verification_sent">تم إرسال رسالة التحقق.</string>
+    <string name="habit_icon">رمز العادة</string>
+    <string name="choose_habit_icon">اختر رمزًا</string>
+    <string name="select_habit_icon">اختر رمز العادة %1$s</string>
     <string name="create_app_password">أنشئ كلمة مرور لهذا التطبيق</string>
     <string name="confirm_app_password">أكد كلمة مرور التطبيق</string>
 </resources>

@@ -106,6 +106,9 @@
     <string name="use_another_account">Boshqa hisobdan foydalanish</string>
     <string name="email_not_verified">Tasdiq hali kelmadi. Xatlarni tekshiring yoki xatni qayta yuboring.</string>
     <string name="email_verification_sent">Tasdiqlash xati yuborildi.</string>
+    <string name="habit_icon">ODAT BELGISI</string>
+    <string name="choose_habit_icon">Belgini tanlang</string>
+    <string name="select_habit_icon">%1$s odat belgisini tanlash</string>
     <string name="create_app_password">Ilova uchun parol yarating</string>
     <string name="confirm_app_password">Ilova parolini tasdiqlang</string>
 </resources>

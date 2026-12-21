@@ -66,6 +66,9 @@
     <string name="habit_name_example">e.g. Take a morning walk</string>
     <string name="daily_goal">Daily goal</string>
     <string name="category">CATEGORY</string>
+    <string name="habit_icon">HABIT ICON</string>
+    <string name="choose_habit_icon">Choose icon</string>
+    <string name="select_habit_icon">Select habit icon %1$s</string>
     <string name="repeat">REPEAT</string>
     <string name="create_habit_action">Create habit</string>
     <string name="cancel">Cancel</string>

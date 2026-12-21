@@ -29,6 +29,9 @@
     <string name="use_another_account">使用其他账号</string>
     <string name="email_not_verified">尚未收到验证确认。请检查收件箱或重新发送邮件。</string>
     <string name="email_verification_sent">验证邮件已发送。</string>
+    <string name="habit_icon">习惯图标</string>
+    <string name="choose_habit_icon">选择图标</string>
+    <string name="select_habit_icon">选择习惯图标 %1$s</string>
     <string name="create_app_password">为此应用创建密码</string>
     <string name="confirm_app_password">确认应用密码</string>
 </resources>

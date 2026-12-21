@@ -4,7 +4,7 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-12-20T11:20:43.795559Z">
+        <DropdownSelection timestamp="2026-12-21T10:40:00.416509Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="LocalEmulator" identifier="path=/Users/credomarket/.android/avd/Pixel_6.avd" />
