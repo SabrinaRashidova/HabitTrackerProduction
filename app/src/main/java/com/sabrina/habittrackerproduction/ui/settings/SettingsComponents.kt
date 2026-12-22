@@ -43,10 +43,11 @@ internal fun LanguageSelector(
     val selectedLanguage = supportedLanguages.firstOrNull { it.tag == selectedTag } ?: supportedLanguages.first()
 
     Column(modifier = modifier) {
-        if (showLabel) {
-            Text(stringResource(R.string.app_language), color = HabitColors.muted, fontSize = 12.sp)
-            Spacer(Modifier.height(4.dp))
-        }
+//        if (showLabel) {
+//            Text(stringResource(R.string.app_language), color = HabitColors.muted, fontSize = 12.sp)
+
+//        }
+        Spacer(Modifier.height(16.dp))
         androidx.compose.foundation.layout.Box {
             OutlinedButton(
                 onClick = { expanded = true },

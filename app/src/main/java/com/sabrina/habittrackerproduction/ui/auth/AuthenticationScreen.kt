@@ -171,17 +171,19 @@ internal fun AuthenticationScreen(
         }
 
         AnimatedVisibility(visible = state.isSignUp, enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 3 }, exit = fadeOut(tween(100)) + slideOutVertically(tween(140)) { -it / 5 }) {
-            Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = confirmPassword,
-                onValueChange = { confirmPassword = it },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.confirm_app_password)) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
-            )
-            Spacer(Modifier.height(16.dp))
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = confirmPassword,
+                    onValueChange = { confirmPassword = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.confirm_app_password)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
+                )
+                Spacer(Modifier.height(16.dp))
+            }
         }
         AnimatedVisibility(visible = !state.isSignUp, enter = fadeIn(tween(180)), exit = fadeOut(tween(100))) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
