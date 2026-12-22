@@ -16,7 +16,7 @@ android {
         applicationId = "com.sabrina.habittrackerproduction"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
+        versionCode = 2
         versionName = "2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
