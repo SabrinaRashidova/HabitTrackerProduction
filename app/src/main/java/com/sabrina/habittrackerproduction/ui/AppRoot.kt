@@ -29,6 +29,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.sabrina.habittrackerproduction.R
 import com.sabrina.habittrackerproduction.domain.model.AppSettings
@@ -100,27 +101,18 @@ internal fun HabitTrackerRoot(
                 onGoogleSignIn = {
                     coroutineScope.launch {
                         try {
-                            val googleOption = GetGoogleIdOption.Builder()
-                                .setFilterByAuthorizedAccounts(false)
-                                .setServerClientId(googleServerClientId)
-                                .build()
-                            val request = GetCredentialRequest.Builder()
-                                .addCredentialOption(googleOption)
-                                .build()
-                            val response = credentialManager.getCredential(context.findActivity() ?: context, request)
-                            val credential = response.credential
-                            if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                                val googleToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
-                                authenticationViewModel.signInWithGoogleIdToken(googleToken)
-                            } else {
-                                authenticationViewModel.showMessage(AuthenticationMessage.GoogleCredentialInvalid)
-                            }
+                            val googleToken = requestGoogleIdToken(
+                                credentialManager = credentialManager,
+                                context = context,
+                                serverClientId = googleServerClientId
+                            )
+                            authenticationViewModel.signInWithGoogleIdToken(googleToken)
                         } catch (_: GetCredentialCancellationException) {
                             // A dismissed account picker is not an authentication failure.
                         } catch (error: GetCredentialException) {
                             Log.e("HabitTrackerAuth", "Credential Manager failed: ${error.javaClass.simpleName}", error)
                             val message = when (error) {
-                                is NoCredentialException -> AuthenticationMessage.GoogleNoAccount
+                                is NoCredentialException -> AuthenticationMessage.GoogleSignInFailed
                                 else -> AuthenticationMessage.GoogleServicesUnavailable
                             }
                             authenticationViewModel.showMessage(message)
@@ -151,18 +143,12 @@ internal fun HabitTrackerRoot(
                     onDeleteAccountWithGoogle = {
                         coroutineScope.launch {
                             try {
-                                val googleOption = GetGoogleIdOption.Builder()
-                                    .setFilterByAuthorizedAccounts(false)
-                                    .setServerClientId(googleServerClientId)
-                                    .build()
-                                val request = GetCredentialRequest.Builder().addCredentialOption(googleOption).build()
-                                val result = credentialManager.getCredential(context.findActivity() ?: context, request)
-                                val credential = result.credential
-                                if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                                    authenticationViewModel.deleteAccountWithGoogleIdToken(
-                                        GoogleIdTokenCredential.createFrom(credential.data).idToken
-                                    )
-                                } else authenticationViewModel.showMessage(AuthenticationMessage.GoogleCredentialInvalid)
+                                val googleToken = requestGoogleIdToken(
+                                    credentialManager = credentialManager,
+                                    context = context,
+                                    serverClientId = googleServerClientId
+                                )
+                                authenticationViewModel.deleteAccountWithGoogleIdToken(googleToken)
                             } catch (_: GetCredentialCancellationException) {
                                 // The user cancelled; keep the confirmation dialog open.
                             } catch (error: Exception) {
@@ -179,6 +165,38 @@ internal fun HabitTrackerRoot(
             }
         }
     }
+}
+
+/** Requests a Google ID token, falling back to the explicit button flow if no credential is offered. */
+private suspend fun requestGoogleIdToken(
+    credentialManager: CredentialManager,
+    context: Context,
+    serverClientId: String
+): String {
+    val activityContext = context.findActivity() ?: context
+    val standardOption = GetGoogleIdOption.Builder()
+        .setFilterByAuthorizedAccounts(false)
+        .setServerClientId(serverClientId)
+        .build()
+    val standardRequest = GetCredentialRequest.Builder()
+        .addCredentialOption(standardOption)
+        .build()
+
+    val response = try {
+        credentialManager.getCredential(activityContext, standardRequest)
+    } catch (_: NoCredentialException) {
+        val buttonOption = GetSignInWithGoogleOption.Builder(serverClientId).build()
+        val buttonRequest = GetCredentialRequest.Builder()
+            .addCredentialOption(buttonOption)
+            .build()
+        credentialManager.getCredential(activityContext, buttonRequest)
+    }
+
+    val credential = response.credential
+    if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+        return GoogleIdTokenCredential.createFrom(credential.data).idToken
+    }
+    throw IllegalStateException("Credential Manager returned an unsupported Google credential")
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
